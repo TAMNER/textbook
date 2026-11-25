@@ -1,0 +1,41 @@
+{# One card, front or revealed. At the reveal it adds the time taken against
+   the target, and each grade button its next interval. Rendered inside practice.html, and alone as the
+   reveal fragment (fragment=True), when it also swaps the hint line and the
+   Source panel out of band. #}
+<div id="card" class="card-face" data-card="{{ card.id }}">
+  <div class="question">
+    {% if revealed %}<span class="label">Question</span>{% endif %}
+    {{ question|safe }}
+  </div>
+  {% if revealed %}
+  <div class="answer">
+    <span class="label">Answer</span>
+    {{ answer|safe }}
+  </div>
+  {# Cards first: the note is where to go when the answer shows a gap. #}
+  {% if note_stem %}
+  <p class="read-in-note"><a href="/note/{{ note_stem }}#key-points" data-key="r"
+     title="Open this card's note at its key points">Not clear? Read this in the note <span class="kbd">R</span></a></p>
+  {% endif %}
+  {% include "_timing.html" %}
+  <form class="grade-row" method="post" action="/practice/session/{{ session.id }}/grade{{ suffix }}">
+    {% for number, name in grades.items() %}
+    <button class="btn" type="submit" name="grade" value="{{ number }}" data-key="{{ number }}"
+            {%- if intervals %} title="{{ name }}: next due in {{ intervals[number] }}"{% endif %}>{{ name }}
+      {%- if intervals %}<span class="interval">{{ intervals[number] }}</span>{% endif %}<small>{{ number }}</small></button>
+    {% endfor %}
+  </form>
+  {% else %}
+  <div class="reveal-row">
+    <button class="btn primary large" type="button" data-key=" "
+            hx-post="/practice/session/{{ session.id }}/reveal{{ suffix }}" hx-target="#card" hx-swap="outerHTML">
+      Show answer <span class="kbd">Space</span>
+    </button>
+  </div>
+  {% endif %}
+  {% include "_practice_controls.html" %}
+</div>
+{% if fragment %}
+<span id="practice-hint" hx-swap-oob="true">{{ hint_revealed }}</span>
+{% include "_practice_source.html" %}
+{% endif %}

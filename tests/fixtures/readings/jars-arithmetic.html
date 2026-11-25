@@ -1,0 +1,28 @@
+<html><head><title>The Arithmetic of Two Jars</title></head><body>
+<h1>The Arithmetic of Two Jars</h1>
+<p>A second invented reading for the smoke module, written to carry formulas and exhibits. Nothing in it is drawn from any curriculum.</p>
+<h2>1. Weights</h2>
+<p>The weight of a jar is its value divided by the value of both jars together. When one jar grows and the other does not, the weights move even though nothing was moved.</p>
+<h3>1.1 The weight formula</h3>
+<p>For jar <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> with value <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>V</mi><mi>i</mi></msub></math>, the weight is</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mfrac><msub><mi>V</mi><mi>i</mi></msub><mrow><munder><mo>&#x2211;</mo><mi>j</mi></munder><msub><mi>V</mi><mi>j</mi></msub></mrow></mfrac></mrow></math>
+<p>and the two weights always add to one.</p>
+<h3>1.2 Drift after growth</h3>
+<p>If the growth jar rises by a return <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi></math> while the rainy-day jar stays put, the new growth weight is</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>w</mi><mi>g</mi><mo>'</mo></msubsup><mo>=</mo><mfrac><mrow><msub><mi>w</mi><mi>g</mi></msub><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mrow><mn>1</mn><mo>+</mo><msub><mi>w</mi><mi>g</mi></msub><mi>r</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">w_{g}' = \frac{w_{g}(1 + r)}{1 + w_{g} r}</annotation></semantics></math>
+<p>so a 70 percent growth jar earning 20 percent becomes about 74 percent.</p>
+<figure><img src="jars-drift.png" alt="drift"/><figcaption>Exhibit 1: drift of the growth jar's weight over ten years of 20 percent returns</figcaption></figure>
+<p>Exhibit 1 shows the growth jar's weight creeping up year by year when it earns 20 percent and nothing is rebalanced. The curve flattens as the jar approaches all of the money, because there is less left to take share from.</p>
+<h2>2. Rebalancing cost</h2>
+<h3>2.1 A cost per move</h3>
+<p>Every rebalance costs a fee, a fixed fraction <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> of the amount moved. Over <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math> moves of size <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>m</mi></math> the total fee is <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi><mo>=</mo><mi>n</mi><mi>c</mi><mi>m</mi></mrow></math>, and the trade-off is between paying fees often and carrying drift for long.</p>
+<p>A deliberately broken fragment, to show the fallback: the drag is <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mi>d</mi></mfrac></math> per year.</p>
+<table><caption>Exhibit 2: fees for two rules over ten years, invented numbers</caption>
+<tr><th>Rule</th><th>Moves</th><th>Amount moved</th><th>Fee at 0.5 percent</th></tr>
+<tr><td>Calendar</td><td>10</td><td>4,200</td><td>21</td></tr>
+<tr><td>Threshold</td><td>3</td><td>3,900</td><td>19.5</td></tr>
+</table>
+<p>Exhibit 2 puts invented numbers on the trade-off: the calendar rule moves money ten times and the threshold rule three, and the fee follows the amount moved rather than the number of moves.</p>
+<h2>Summary</h2>
+<p>Weights are values over the total; growth moves them without a trade; and rebalancing them back costs a fee that scales with the amount moved.</p>
+</body></html>

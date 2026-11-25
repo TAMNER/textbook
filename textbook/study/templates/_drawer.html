@@ -1,0 +1,9 @@
+{% from "_tree.html" import tree %}
+<h2>{% if mode == 'practice' %}Practice{% else %}Library{% endif %}{% if rows %} · {{ rows.node.title }}{% endif %}</h2>
+{% if rows %}
+{% if mode == 'practice' %}<p class="muted drawer-note">Cards answered / total. Choose a row to practise it.</p>{% endif %}
+{{ tree(rows, mode, current) }}
+{% else %}
+<p class="muted">No curriculum is loaded for this {{ labels.level|lower if labels else 'level' }}.</p>
+{% endif %}
+<style>.drawer-note { margin: -0.4rem 0 0.75rem; font-size: 0.8rem; }</style>

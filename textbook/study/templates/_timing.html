@@ -1,0 +1,13 @@
+{# Time taken against the target, at the reveal: one bar filled to the time
+   taken, a tick where the target sits, and the two readings beneath it.
+   The scale runs to 1.5 x the target or the time taken, whichever is larger. #}
+{% if timing %}
+<div class="timing{% if timing.over %} over{% endif %}" role="group" aria-label="Time taken against the target">
+  <div class="timing-bar" style="--fill: {{ timing.fill }}; --target: {{ timing.tick }};"
+       title="{{ timing.taken }} against a target of {{ timing.target }}"></div>
+  <div class="timing-scale">
+    <span>Your time <strong>{{ timing.taken }}</strong></span>
+    <span>Target <strong>{{ timing.target }}</strong></span>
+  </div>
+</div>
+{% endif %}

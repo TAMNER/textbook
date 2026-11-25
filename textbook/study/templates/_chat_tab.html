@@ -1,0 +1,266 @@
+{# The Chat tab's body, shared by the note and practice pages. `chat_query`
+   is "card=<id>&revealed=0|1" or "note=<stem>". The panel itself is loaded
+   on first sight; the script below is the page's side of the bargain: a
+   selection on the sheet becomes the quote, the reveal is passed on, and a
+   phrase the tutor points at is marked on the sheet. #}
+<div hx-get="/chat/panel?{{ chat_query }}" hx-trigger="intersect once" hx-swap="outerHTML">
+  <p class="muted">Loading the chat…</p>
+</div>
+<style>
+  /* The chat panel: quiet, in the panel's own type, the thread scrolling above a fixed form. */
+  .chat { display: flex; flex-direction: column; gap: 0.6rem; font: 0.9rem/1.5 var(--sans); }
+  .chat-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .chat-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .chat .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .chat button { font: 500 0.82rem/1.2 var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--rule-strong, var(--rule));
+                 border-radius: 999px; padding: 0.4rem 0.75rem; cursor: pointer; }
+  .chat button:hover { border-color: var(--accent); }
+  .chat button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chat button.quiet { border-color: transparent; background: none; color: var(--muted); padding: 0.2rem 0.4rem; }
+  .chat button.quiet:hover { color: var(--ink); text-decoration: underline; }
+  .chat-head .quiet { margin-left: auto; }
+  .chat-thread { display: flex; flex-direction: column; gap: 0.6rem; max-height: min(56vh, calc(100dvh - 30rem)); min-height: 6rem; overflow-y: auto; scroll-behavior: smooth; }
+  /* once a conversation is under way the starters have done their job */
+  .chat:has(.chat-message) .chat-starters { display: none; }
+  .chat-tell-row { grid-column: 1 / -1; margin: 0; text-align: right; }
+  .chat-tell-row[hidden] { display: none; }
+  .chat-live { white-space: pre-wrap; }
+  /* the tutor is working: three dots, so a wait never looks like nothing happened */
+  .chat-dots { display: inline-flex; gap: 0.3rem; padding: 0.25rem 0.1rem; }
+  .chat-dots i { width: 0.42rem; height: 0.42rem; border-radius: 50%; background: var(--muted); animation: chat-dot 1.2s infinite ease-in-out; }
+  .chat-dots i:nth-child(2) { animation-delay: 0.15s; } .chat-dots i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes chat-dot { 0%, 60%, 100% { opacity: 0.25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-0.2rem); } }
+  @media (prefers-reduced-motion: reduce) { .chat-dots i { animation: none; opacity: 0.6; } .chat-thread { scroll-behavior: auto; } }
+  .chat-thread:has(.chat-message) .chat-empty { display: none; }
+  .chat-message { max-width: 92%; padding: 0.55rem 0.75rem; border-radius: 12px; overflow-wrap: anywhere; }
+  .chat-message p { margin: 0 0 0.5rem; } .chat-message p:last-child { margin-bottom: 0; }
+  .chat-message.owner { align-self: flex-end; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+  .chat-message.tutor { align-self: flex-start; background: var(--surface); border: 1px solid var(--rule); font-family: var(--serif); font-size: 0.95rem; }
+  .chat-message.failed { color: var(--muted); font-family: var(--sans); border-style: dashed; }
+  .chat-quoted, .chat-quote-text { margin: 0 0 0.4rem; padding-left: 0.6rem; border-left: 2px solid var(--accent); color: var(--muted); font-size: 0.82rem;
+                 display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .chat-starters { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .chat-form { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: end; }
+  .chat-quote { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 0.5rem; }
+  .chat-quote[hidden] { display: none; }
+  .chat-quote .chat-quote-text { flex: 1; margin: 0; }
+  .chat-form textarea { min-height: 2.6rem; max-height: 10rem; padding: 0.55rem 0.7rem; font: 0.92rem/1.45 var(--sans); color: var(--ink);
+                 background: var(--sheet); border: 1px solid var(--rule-strong, var(--rule)); border-radius: 10px; resize: vertical; box-sizing: border-box; width: 100%; }
+  .chat-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chat-form button[type=submit] { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); padding: 0.55rem 0.9rem; }
+  .chat-form button[type=submit]:disabled { opacity: 0.55; cursor: progress; }
+  .chat-form.htmx-request textarea { opacity: 0.7; }
+  mark.tutor-mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; border-radius: 3px; padding: 0 0.1em; }
+</style>
+<script>
+(function () {
+  if (window.__studyChatGlue) return;
+  window.__studyChatGlue = true;
+  var MAX_QUOTE = 600;
+
+  // A selection on the sheet rides along with the next message.
+  document.addEventListener("mouseup", function (event) {
+    var sheet = event.target.closest && event.target.closest(".sheet, .left-pane");
+    var form = document.getElementById("chat-form");
+    if (!sheet || !form) return;
+    var text = String(window.getSelection ? window.getSelection() : "").replace(/\s+/g, " ").trim();
+    if (text.length < 3) return;
+    text = text.slice(0, MAX_QUOTE);
+    var slot = form.querySelector("[data-chat-quote]");
+    form.elements.quote.value = text;
+    slot.querySelector(".chat-quote-text").textContent = text;
+    slot.hidden = false;
+  });
+
+  // Once the answer is on the page the tutor may speak plainly.
+  document.body.addEventListener("htmx:afterRequest", function (event) {
+    var path = (event.detail.pathInfo && event.detail.pathInfo.requestPath) || "";
+    if (!event.detail.successful || !/\/(reveal|essay\/submit)$/.test(path)) return;
+    var flag = document.getElementById("chat-revealed");
+    if (flag) flag.value = "1";
+    var tell = document.querySelector("[data-chat-tell-row]");
+    if (tell) tell.hidden = false;
+    var box = document.getElementById("chat-message");
+    if (box) box.placeholder = "Ask a question";
+  });
+
+  // "Just tell me": this one message asks for the explanation, not a question.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest && event.target.closest("[data-chat-tell]");
+    if (!button) return;
+    var form = document.getElementById("chat-form");
+    if (!form) return;
+    if (!form.elements.message.value.trim()) form.elements.message.value = "Just tell me.";
+    form.elements.mode.value = "tell";
+    form.requestSubmit();
+    form.elements.mode.value = "lead";
+  });
+
+  // The newest message in view, and the box to answer it in view beneath it.
+  function toBottom() {
+    var thread = document.getElementById("chat-thread");
+    if (thread) thread.scrollTop = thread.scrollHeight;
+    var form = document.getElementById("chat-form");
+    if (form && form.scrollIntoView) form.scrollIntoView({ block: "nearest" });
+  }
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function dots() {
+    var span = el("span", "chat-dots");
+    span.setAttribute("role", "status");
+    span.setAttribute("aria-label", "The tutor is working");
+    span.appendChild(el("i")); span.appendChild(el("i")); span.appendChild(el("i"));
+    return span;
+  }
+
+  function busy(on) {
+    document.querySelectorAll("#chat-form button[type=submit], #chat [data-starter], #chat [data-chat-tell]").forEach(function (b) {
+      b.disabled = on;
+    });
+  }
+
+  // One message, shown at once with the tutor's bubble under it; the reply
+  // is written into the bubble as it arrives, and the finished exchange from
+  // the server then takes the place of both.
+  function streamAsk(data, typed) {
+    var thread = document.getElementById("chat-thread");
+    var form = document.getElementById("chat-form");
+    var owner = el("article", "chat-message owner pending");
+    if (data.get("quote")) owner.appendChild(el("blockquote", "chat-quoted", data.get("quote")));
+    owner.appendChild(el("p", "", data.get("message")));
+    var bubble = el("article", "chat-message tutor pending");
+    bubble.appendChild(dots());
+    var live = null;
+    thread.appendChild(owner);
+    thread.appendChild(bubble);
+    toBottom();
+    busy(true);
+
+    function finish(html, failed) {
+      owner.remove();
+      bubble.remove();
+      thread.insertAdjacentHTML("beforeend", html);
+      // What htmx would have swapped out of band: the conversation id.
+      var carried = thread.querySelector("input#chat-conversation");
+      if (carried) { form.elements.conversation.value = carried.value; carried.remove(); }
+      if (window.htmx) window.htmx.process(thread);
+      if (!failed) {
+        if (typed) form.elements.message.value = "";
+        form.elements.quote.value = "";
+        var slot = form.querySelector("[data-chat-quote]");
+        slot.hidden = true;
+        slot.querySelector(".chat-quote-text").textContent = "";
+      }
+      busy(false);
+      thread.dispatchEvent(new CustomEvent("htmx:afterSwap", { bubbles: true, detail: { target: thread } }));
+      toBottom();
+    }
+
+    function broke() {
+      bubble.textContent = "";
+      bubble.classList.add("failed");
+      bubble.appendChild(el("p", "", "The tutor could not be reached. Try again."));
+      busy(false);
+      toBottom();
+    }
+
+    function handle(item) {
+      if (item.text) {
+        if (!live) { bubble.textContent = ""; live = el("p", "chat-live"); bubble.appendChild(live); }
+        // The pointer the tutor may end with is for the page, not for reading.
+        live.textContent = (live.textContent + item.text).replace(/\[\[\s*highlight[\s\S]*$/i, "");
+        toBottom();
+      } else if (item.reset) {
+        bubble.textContent = ""; live = null; bubble.appendChild(dots());
+      } else if ("html" in item) {
+        if (item.html) finish(item.html, item.failed); else broke();
+        return true;
+      }
+      return false;
+    }
+
+    fetch("/chat/stream", { method: "POST", body: new URLSearchParams(data) }).then(function (response) {
+      if (!response.ok || !response.body) throw new Error("no stream");
+      var reader = response.body.getReader();
+      var decoder = new TextDecoder();
+      var pending = "";
+      var done = false;
+      function pump() {
+        return reader.read().then(function (chunk) {
+          pending += decoder.decode(chunk.value || new Uint8Array(), { stream: !chunk.done });
+          var lines = pending.split("\n");
+          pending = lines.pop();
+          for (var i = 0; i < lines.length; i++) {
+            if (lines[i].trim() && handle(JSON.parse(lines[i]))) done = true;
+          }
+          if (chunk.done) { if (!done) broke(); return; }
+          return pump();
+        });
+      }
+      return pump();
+    }).catch(broke);
+  }
+
+  // The form and the starters post through htmx; where the browser can read
+  // a response as it arrives, the same message goes to /chat/stream instead.
+  document.body.addEventListener("htmx:beforeRequest", function (event) {
+    var path = (event.detail.pathInfo && event.detail.pathInfo.requestPath) || "";
+    if (path !== "/chat/ask" || !window.fetch || !window.ReadableStream || !window.TextDecoder) return;
+    var data = event.detail.requestConfig && event.detail.requestConfig.formData;
+    if (!data || !data.get("message")) return;
+    event.preventDefault();
+    var form = document.getElementById("chat-form");
+    streamAsk(data, event.detail.elt === form);
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.target.id !== "chat-message" || event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    if (event.target.value.trim()) event.target.form.requestSubmit();
+  });
+
+  function clearMarks() {
+    document.querySelectorAll("mark.tutor-mark").forEach(function (mark) {
+      mark.replaceWith(document.createTextNode(mark.textContent));
+    });
+  }
+
+  // Mark the phrase the tutor is asking about, where it sits in one run of text.
+  function markPhrase(phrase) {
+    clearMarks();
+    var sheet = document.querySelector(".sheet");
+    if (!sheet || !phrase) return;
+    var walker = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT);
+    var needle = phrase.toLowerCase();
+    for (var node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.parentElement.closest(".katex, script, style, textarea")) continue;
+      var at = node.nodeValue.toLowerCase().indexOf(needle);
+      if (at < 0) continue;
+      var range = document.createRange();
+      range.setStart(node, at);
+      range.setEnd(node, at + phrase.length);
+      var mark = document.createElement("mark");
+      mark.className = "tutor-mark";
+      range.surroundContents(mark);
+      mark.scrollIntoView({ block: "nearest" });
+      return;
+    }
+  }
+
+  document.body.addEventListener("htmx:afterSwap", function () {
+    var replies = document.querySelectorAll("#chat-thread .chat-message.tutor");
+    if (!replies.length) return;
+    toBottom();
+    var last = replies[replies.length - 1];
+    if (last.dataset.marked) return;
+    last.dataset.marked = "1";
+    if (last.dataset.highlight) markPhrase(last.dataset.highlight); else clearMarks();
+  });
+})();
+</script>

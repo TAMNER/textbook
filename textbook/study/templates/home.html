@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}Home · Study{% endblock %}
+
+{% block topbar_left %}
+<span>{{ labels.level if labels else 'Level' }} {{ level_number }}{% if level_title %}<span class="sep">·</span>{{ level_title }}{% endif %}</span>
+{% endblock %}
+
+{% block sheet %}
+<style>
+  /* Home is a table, not a page of prose: it takes the whole stage, not the
+     reading width every other sheet keeps. */
+  body .stage, body .stage:has(> .panel:not([data-empty])) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "sheet";
+  }
+  .stage > .sheet { max-width: none; }
+  .home-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; }
+  .home-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 0 0 2rem; }
+  .stat { padding: 0.9rem 1rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+  .stat .label { margin: 0 0 0.35rem; font: 600 0.72rem/1.2 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .stat .value { margin: 0; font: 600 1.35rem/1.25 var(--sans); font-variant-numeric: tabular-nums; }
+  .stat .sub { margin: 0.3rem 0 0; font-size: 0.8rem; color: var(--muted); }
+  .stat .progress { margin-top: 0.6rem; }
+  .stat .target-why { line-height: 1.45; }
+  .stat.pace .vs { font-variant-numeric: tabular-nums; }
+  .stat.pace .vs .gap { font-weight: 600; color: var(--good); }
+  .stat.pace.over .vs .gap { color: var(--warn); }
+  .home-section-title { margin: 0 0 0.75rem; font: 600 0.75rem/1.2 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .pace-block { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin: 0 0 1rem; }
+  .pace-verdict { flex: 1 1 22rem; max-width: 44rem; margin: 0; font: 0.95rem/1.5 var(--sans); color: var(--ink); }
+  .pace-verdict .pace-ok { color: var(--good); }
+  .pace-verdict .pace-short { color: var(--warn); }
+  .pace-chart { flex: none; width: 15rem; height: auto; overflow: visible; color: var(--muted); }
+  .pace-chart .axis { color: var(--rule); }
+  .pace-chart .total { color: var(--rule-strong); }
+  .pace-chart .seen, .pace-chart .now { color: var(--accent); }
+  .pace-chart .projected { color: var(--accent); opacity: 0.6; }
+  .pace-chart .label { color: var(--muted); font: 9px var(--sans); }
+  .problems { margin: 0 0 1.5rem; }
+  .problems ul { margin: 0.4rem 0 0; padding-left: 1.2rem; font-family: var(--mono); font-size: 0.8rem; }
+  .coverage-wrap { overflow-x: auto; }
+  .coverage .name-cell { min-width: 14rem; }
+  .coverage .indent { display: inline-flex; align-items: baseline; gap: 0.35rem; }
+  .coverage .row-id { color: var(--muted); font: 0.75rem/1.2 var(--mono); white-space: nowrap; }
+  .coverage .row-title { white-space: nowrap; }
+  .coverage th, .coverage td:not(.name-cell) { white-space: nowrap; }
+  .coverage td.name-cell { width: 100%; }
+  .coverage tr[data-kind="outcome"] .row-title {
+    display: inline-block; max-width: min(46rem, 52vw); overflow: hidden; text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
+  .coverage .row-secs { margin-left: 0.45rem; font-size: 0.75rem; color: var(--muted); }
+  .coverage .expand, .coverage .expand-spacer { flex: none; width: 1.1rem; height: 1.1rem; }
+  .coverage .expand { padding: 0; border: 0; border-radius: var(--radius-sm); background: none; cursor: pointer; position: relative; top: 0.15rem; }
+  .coverage .expand::before {
+    content: ""; position: absolute; left: 0.3rem; top: 0.3rem; width: 0.4rem; height: 0.4rem;
+    border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
+    transform: rotate(-45deg); transition: transform 100ms;
+  }
+  .coverage .expand[aria-expanded="true"]::before { transform: rotate(45deg); }
+  .coverage .expand:hover { background: var(--rule); }
+</style>
+
+<div class="home-head">
+  <div class="sheet-head" style="margin: 0">
+    <p class="eyebrow">{{ labels.level if labels else 'Level' }} {{ level_number }}</p>
+    <h1>{{ level_title or ('Level ' ~ level_number) }}</h1>
+  </div>
+  {% if not tree_error %}
+  <a class="btn primary large" href="/practice/continue" data-key="c">Continue <span class="kbd">C</span></a>
+  {% endif %}
+</div>
+
+{% if card_problems %}
+<div class="message error problems" role="alert">
+  <strong>No cards can be practised until {{ 'this is' if card_problems|length == 1 else 'these are' }} fixed.</strong>
+  One malformed card stops the whole deck from compiling.
+  <ul>
+    {% for problem in card_problems %}<li>{{ problem }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if tree_error %}
+<div class="message error" role="alert">
+  {{ labels.level if labels else 'Level' }} {{ level_number }} is not in the taxonomy ({{ tree_error }}).
+  Choose another in <a href="/settings">Settings</a> or with the switch on the left.
+</div>
+{% endif %}
+
+<div class="home-stats">
+  <div class="stat">
+    <p class="label">Exam</p>
+    {% if countdown.state == 'unset' %}
+    <p class="value"><a href="/settings">Set the exam date</a></p>
+    <p class="sub">The daily target spreads new cards up to it.</p>
+    {% elif countdown.state == 'past' %}
+    <p class="value">Done</p>
+    <p class="sub">The exam date, {{ countdown.date.day }} {{ countdown.date.strftime('%B %Y') }}, has passed. <a href="/settings">Change it</a></p>
+    {% elif countdown.days == 0 %}
+    <p class="value">Today</p>
+    <p class="sub">Good luck.</p>
+    {% else %}
+    <p class="value">{{ countdown.days }} {{ 'day' if countdown.days == 1 else 'days' }}</p>
+    <p class="sub">to {{ countdown.date.day }} {{ countdown.date.strftime('%B %Y') }}</p>
+    {% endif %}
+  </div>
+
+  <div class="stat">
+    <p class="label">Today</p>
+    {% if target %}
+    <p class="value">{{ target.done }} / {{ target.target }}</p>
+    <div class="progress" role="progressbar" aria-label="Today's target" aria-valuemin="0" aria-valuemax="{{ target.target }}" aria-valuenow="{{ target.done }}" style="--fill: {{ '%.4f'|format(target.fill) }}"></div>
+    <p class="sub">{{ target.due }} due · {{ target.new }} new</p>
+    {% set why = target.why %}
+    {% set cards = 'card' if why.left == 1 else 'cards' %}
+    {% set approved = 'approved ' if why.gated else '' %}
+    <p class="sub target-why">
+    {%- if why.kind == 'none_approved' -%}
+      {% if why.gated %}No cards are approved yet: new cards come only from notes marked reviewed.{% else %}There are no cards at this level yet.{% endif %}
+    {%- elif why.kind == 'rest_suspended' -%}
+      {% if why.suspended == 1 %}The one {{ approved }}card not yet seen is suspended{% else %}The {{ why.suspended }} {{ approved }}cards not yet seen are suspended{% endif %}, so no new card is offered.
+      Unsuspend {{ 'it' if why.suspended == 1 else 'them' }}{% if why.gated %}, or mark more notes reviewed to bring in new ones{% endif %}.
+    {%- elif why.kind == 'all_introduced' -%}
+      Every {{ approved }}card has been introduced.{% if why.gated %} Mark more notes reviewed to bring in new ones.{% endif %}
+    {%- elif why.kind == 'no_date' -%}
+      Up to {{ why.default }} new a day, the default with no exam date: {{ why.left }} {{ approved }}{{ cards }} left.
+      Set the date in <a href="/settings">Settings</a> to spread them{% if why.gated %}; marking more notes reviewed raises it{% endif %}.
+    {%- elif why.kind == 'finish_reached' -%}
+      All {{ why.left }} {{ approved }}{{ cards }} left {{ 'is' if why.left == 1 else 'are' }} offered today: new cards were to be finished {{ why.buffer }} {{ 'day' if why.buffer == 1 else 'days' }} before the exam.
+      {% if why.gated %}Marking more notes reviewed adds to them.{% endif %}
+    {%- else -%}
+      {{ why.allowance }} new a day: {{ why.left }} {{ approved }}{{ cards }} left over {{ why.days }} {{ 'day' if why.days == 1 else 'days' }}, finishing {{ why.buffer }} {{ 'day' if why.buffer == 1 else 'days' }} before the exam.
+      {% if why.gated %}Marking more notes reviewed raises it.{% endif %}
+    {%- endif -%}
+    </p>
+    {% else %}
+    <p class="value"><span class="muted">—</span></p>
+    {% endif %}
+  </div>
+
+  {% set pace = pace7 or pace30 %}
+  <div class="stat pace{% if pace and pace.over %} over{% endif %}">
+    <p class="label">Time per answer</p>
+    <p class="value">{% if avg7 is not none %}{{ duration_words(avg7) }}{% else %}<span class="muted">—</span>{% endif %}</p>
+    <p class="sub">last 7 days · {% if avg30 is not none %}{{ duration_words(avg30) }}{% else %}—{% endif %} over 30</p>
+    {% if pace %}
+    <p class="sub vs">Target {{ pace.target_words }}{% if not pace7 %} (over 30 days){% endif %} ·
+      {% if pace.gap == 0 %}<span class="gap">on target</span>{% else %}<span class="gap">{{ pace.gap_words }} {{ 'over' if pace.over else 'under' }}</span>{% endif %}</p>
+    {% else %}
+    <p class="sub vs">Target {{ duration_words(seconds_per_card) }} a card, set in <a href="/settings">Settings</a>.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if rows %}
+<h2 class="home-section-title">Coverage</h2>
+{% if projection %}
+{% set p = projection %}
+{#- The year goes on any date more than half a year from today, judged by that date itself. -#}
+{% macro on(d) %}{% set away = (d - projection.today).days %}{{ d.day }} {{ d.strftime('%B') }}{% if away > 180 or away < -180 %} {{ d.year }}{% endif %}{% endmacro %}
+{% macro n_cards(n) %}{{ n }} {{ 'card' if n == 1 else 'cards' }}{% endmacro %}
+{% macro n_days(n) %}{{ n }} {{ 'day' if n == 1 else 'days' }}{% endmacro %}
+{#- The date the verdict measures against: the cutoff for new cards, named as such when it is not the exam itself. -#}
+{% macro by_cutoff() %}{{ on(p.cutoff) }}{% if p.buffer_days %}, your cutoff for new cards, {{ n_days(p.buffer_days) }} before the exam{% endif %}{% endmacro %}
+<div class="pace-block" data-kind="{{ p.kind }}">
+  <p class="pace-verdict">
+  {%- if p.kind == 'no_cards' -%}
+    There are no cards at this {{ (labels.level if labels else 'level')|lower }} yet, so there is no pace to measure.
+  {%- elif p.kind == 'all_seen' -%}
+    You have seen all {{ n_cards(p.total) }}{% if p.spare_days %}, with {{ n_days(p.spare_days) }} to spare before {{ 'your cutoff for new cards' if p.buffer_days else 'the exam' }}{% endif %}.
+  {%- elif p.kind == 'no_date' -%}
+    You have seen {{ p.seen }} of {{ n_cards(p.total) }} ({{ p.seen_percent }}%){% if p.week_new %}, {{ p.week_new }} of them new in the last 7 days{% endif %}.
+    Set the exam date in <a href="/settings">Settings</a> to see whether this week's pace is enough.
+  {%- elif p.kind == 'past' -%}
+    The exam date has passed: it was {{ on(p.exam_date) }}. You saw {{ p.seen }} of {{ n_cards(p.total) }} ({{ p.seen_percent }}%).
+    <a href="/settings">Change the date</a> to plan for the next one.
+  {%- elif p.kind == 'exam_today' -%}
+    The exam is today. You have seen {{ p.seen }} of {{ n_cards(p.total) }} ({{ p.seen_percent }}%).
+  {%- elif p.kind == 'cutoff_reached' -%}
+    {% if p.days_to_cutoff == 0 %}Today is your cutoff for new cards{% else %}Your cutoff for new cards was {{ on(p.cutoff) }}{% endif %}, {{ n_days(p.buffer_days) }} before the exam.
+    You have seen {{ p.seen }} of {{ n_cards(p.total) }} ({{ p.seen_percent }}%); <a href="/settings">change the cutoff</a> to plan for the rest.
+  {%- elif p.kind == 'idle' -%}
+    You have seen no new cards in the last 7 days{% if p.seen %}, and {{ p.seen }} of {{ p.total }} so far{% endif %}.
+    To see all {{ n_cards(p.total) }} by {{ by_cutoff() }}{% if p.buffer_days %},{% endif %} you need about {{ p.needed_per_day }} new {{ 'card' if p.needed_per_day == 1 else 'cards' }} a day.
+  {%- else -%}
+    At this week's pace you will have seen {{ p.projected }} of {{ n_cards(p.total) }} ({{ p.percent }}%) by {{ by_cutoff() }};
+    {% if p.kind == 'enough' -%}
+    <span class="pace-ok">that covers every card with {% if p.spare_days %}{{ n_days(p.spare_days) }}{% else %}no days{% endif %} to spare</span>.
+    {%- else -%}
+    <span class="pace-short">to see them all you need about {{ p.needed_per_day }} new {{ 'card' if p.needed_per_day == 1 else 'cards' }} a day</span>.
+    {%- endif -%}
+  {%- endif -%}
+  </p>
+  {% if pace_chart %}
+  {% set c = pace_chart %}
+  <svg class="pace-chart" viewBox="0 0 {{ c.w }} {{ c.h }}" role="img" aria-labelledby="pace-chart-title">
+    <title id="pace-chart-title">Cards seen: {{ p.seen }} of {{ n_cards(p.total) }} by today, counted from {{ on(c.start) }}{% if c.projected %}; at this week's pace {{ p.projected }} by {{ by_cutoff() }}{% endif %}.</title>
+    <line class="axis" x1="{{ c.left }}" y1="{{ c.base_y }}" x2="{{ c.right }}" y2="{{ c.base_y }}" stroke="currentColor" stroke-width="1" />
+    <line class="total" x1="{{ c.left }}" y1="{{ c.total_y }}" x2="{{ c.right }}" y2="{{ c.total_y }}" stroke="currentColor" stroke-width="1" />
+    <text class="label" x="{{ c.right }}" y="{{ c.total_y - 4 }}" text-anchor="end" fill="currentColor">{{ p.total }}</text>
+    {% if c.projected %}
+    <line class="projected" x1="{{ c.projected[0] }}" y1="{{ c.projected[1] }}" x2="{{ c.projected[2] }}" y2="{{ c.projected[3] }}" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" />
+    {% endif %}
+    <polyline class="seen" points="{{ c.seen }}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    <circle class="now" cx="{{ c.now[0] }}" cy="{{ c.now[1] }}" r="2.5" fill="currentColor" />
+    <text class="label" x="{{ c.left }}" y="{{ c.h - 3 }}" fill="currentColor">{{ on(c.start) }}</text>
+    {% if c.end != c.start %}<text class="label" x="{{ c.right }}" y="{{ c.h - 3 }}" text-anchor="end" fill="currentColor">{{ on(c.end) }}</text>{% endif %}
+  </svg>
+  {% endif %}
+</div>
+{% endif %}
+<div class="coverage-wrap">
+<table class="coverage" id="coverage">
+  <thead>
+    <tr>
+      <th scope="col">{{ labels.topic if labels else 'Topic' }}</th>
+      <th scope="col">Notes reviewed</th>
+      <th scope="col">Cards seen</th>
+      <th scope="col">Recall</th>
+      <th scope="col"><span class="visually-hidden">Links</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% include "_coverage_rows.html" %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block hint %}{% if not tree_error %}<span class="kbd">C</span> continue{% endif %}{% endblock %}
+
+{% block scripts %}
+<script>
+  // Expanding a row loads its children after it; collapsing removes every
+  // row that has it among its ancestors, so a re-expand fetches fresh counts.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("#coverage .expand");
+    if (!button) return;
+    var row = button.closest("tr");
+    var id = row.getAttribute("data-node");
+    if (button.getAttribute("aria-expanded") === "true") {
+      document.querySelectorAll("#coverage tr[data-ancestors]").forEach(function (other) {
+        if (other.getAttribute("data-ancestors").split(" ").indexOf(id) !== -1) other.remove();
+      });
+      button.setAttribute("aria-expanded", "false");
+    } else {
+      button.setAttribute("aria-expanded", "true");
+      if (window.htmx) window.htmx.trigger(button, "expand");
+    }
+  });
+</script>
+{% endblock %}

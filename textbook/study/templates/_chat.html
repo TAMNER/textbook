@@ -1,0 +1,73 @@
+{# The chat panel for what is open: a card (by id) or a note (by stem).
+   Each reply is appended to the thread by POST /chat/ask; the reply carries
+   the conversation id back out of band. The page fills the quote slot from
+   a selection on the sheet; the starters send themselves. #}
+{# The reveal is not built into the URL: practice sets #chat-revealed when
+   the answer is shown, and a new conversation takes it from there. #}
+{% set panel_url = '/chat/panel?' ~ ('card=' ~ card|urlencode if card else 'note=' ~ note|urlencode) %}
+<section class="chat" id="chat" data-chat aria-label="Chat"
+         {% if card %}data-chat-card="{{ card }}"{% else %}data-chat-note="{{ note }}"{% endif %}>
+  <header class="chat-head">
+    <h2 class="chat-title">Chat</h2>
+    <button type="button" class="quiet" title="Start a new conversation"
+            hx-get="{{ panel_url }}" hx-include="#chat-revealed" hx-target="#chat" hx-swap="outerHTML">New conversation</button>
+  </header>
+
+  <div class="chat-thread" id="chat-thread" aria-live="polite">
+    <div class="chat-empty">
+      {% if hinting %}
+      <p class="muted">The answer is still hidden, so the tutor will give hints, not the answer.</p>
+      {% else %}
+      <p class="muted">Ask about what is open. The tutor asks you one question at a time until you have it; "Just tell me" gives the explanation instead.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {# A starter sends the form's quote too, so it clears the quote after; the
+     typed message is left alone, since the starter did not send it. #}
+  <div class="chat-starters"
+       hx-on::after-request="if (event.detail.successful && !event.detail.xhr.getResponseHeader('X-Chat-Failed')) { var f = document.getElementById('chat-form'); f.elements.quote.value = ''; var q = f.querySelector('[data-chat-quote]'); q.hidden = true; q.querySelector('.chat-quote-text').textContent = ''; }">
+    {% for starter in starters %}
+    <button type="button" class="chip" data-starter
+            hx-post="/chat/ask" hx-include="#chat-form" hx-vals='{{ {"message": starter}|tojson }}'
+            hx-target="#chat-thread" hx-swap="beforeend">{{ starter }}</button>
+    {% endfor %}
+  </div>
+
+  <form class="chat-form" id="chat-form" hx-post="/chat/ask" hx-target="#chat-thread" hx-swap="beforeend"
+        hx-disabled-elt="find button[type=submit]"
+        hx-on::after-request="if (event.detail.successful && !event.detail.xhr.getResponseHeader('X-Chat-Failed')) { this.elements.message.value = ''; this.elements.quote.value = ''; this.querySelector('[data-chat-quote]').hidden = true; }">
+    {% if card %}
+    <input type="hidden" name="card" value="{{ card }}">
+    {% else %}
+    <input type="hidden" name="note" value="{{ note }}">
+    {% endif %}
+    <input type="hidden" name="revealed" id="chat-revealed" value="{{ '1' if revealed else '0' }}">
+    <input type="hidden" name="conversation" id="chat-conversation" value="">
+    {# How to answer: "lead" (one leading question at a time) unless the
+       owner presses "Just tell me", which sends "tell" for that one message. #}
+    <input type="hidden" name="mode" id="chat-mode" value="lead">
+    <div class="chat-quote" data-chat-quote hidden>
+      <blockquote class="chat-quote-text"></blockquote>
+      <button type="button" class="quiet" aria-label="Remove the quote"
+              hx-on:click="var q = this.closest('[data-chat-quote]'); q.hidden = true; q.querySelector('.chat-quote-text').textContent = ''; this.form.elements.quote.value = '';">Remove</button>
+      <input type="hidden" name="quote" value="" maxlength="{{ max_quote }}">
+    </div>
+    <label class="visually-hidden" for="chat-message">Message</label>
+    <textarea name="message" id="chat-message" rows="3" required maxlength="{{ max_message }}"
+              placeholder="{{ 'Ask for a hint' if hinting else 'Ask a question' }}"></textarea>
+    <button type="submit">Send</button>
+    <p class="chat-tell-row"{% if hinting %} hidden{% endif %} data-chat-tell-row>
+      <button type="button" class="quiet" data-chat-tell
+              title="Skip the questions: a short, plain explanation of what you asked, or of what is open">Just tell me</button>
+    </p>
+  </form>
+  <style>
+    /* "File this answer" under a reply, and what replaces it: small, quiet, in the panel's type. */
+    .chat .chat-file { margin: 0.4rem 0 0; font: 0.8rem/1.4 var(--sans); color: var(--muted); }
+    .chat .chat-file button.quiet { padding-left: 0; }
+    .chat .chat-file-result { padding-top: 0.35rem; border-top: 1px solid var(--rule); }
+    .chat .chat-file-result a { color: var(--accent); }
+    .chat .chat-file-result.refused { color: var(--ink); }
+  </style>
+</section>

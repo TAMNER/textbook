@@ -1,0 +1,62 @@
+{# The curriculum tree, shared by the drawer and the Library page.
+   `row` is a routes_library.Row; `mode` is library or practice; `current`
+   is the id of the page being shown, if any. #}
+{% macro contains(row, current) -%}
+{%- if current -%}
+{%- if row.node.id == current -%}yes{%- else -%}{%- for child in row.children -%}{{ contains(child, current) }}{%- endfor -%}{%- endif -%}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro count(row, mode) -%}
+{%- if mode == 'practice' -%}
+<span class="count">{{ row.answered }} / {{ row.total }}</span>
+{%- else -%}
+{%- if row.total %}<span class="bar" style="--fill: {{ '%.3f'|format(row.fill) }}" title="{{ row.answered }} of {{ row.total }} cards answered"></span>{% endif -%}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro outcome_row(row, mode, current) -%}
+<li>
+  <a href="{{ row.href }}"{% if row.node.id == current %} aria-current="page"{% endif %} title="{{ row.node.title }}">
+    <span class="id">{{ row.node.id }}</span>
+    <span class="name">{{ row.node.title }}</span>
+    {% if mode == 'practice' %}{{ count(row, mode) }}{% else %}<span class="pill {{ row.node.status }}">{{ row.node.status }}</span>{% endif %}
+  </a>
+</li>
+{%- endmacro %}
+
+{% macro branch(row, mode, current, open_default, anchors=false) -%}
+{% set _open = open_default or contains(row, current) %}
+<li{% if anchors %} id="{{ row.node.id }}"{% endif %}>
+  <details{% if _open %} open{% endif %}>
+    <summary>
+      {% if row.href %}
+      <a class="tree-link" href="{{ row.href }}"{% if row.node.id == current %} aria-current="page"{% endif %}><span class="id">{{ row.node.id }}</span> <span class="name">{{ row.node.title }}</span></a>
+      {% else %}
+      <span class="name">{{ row.node.title }}</span>
+      {% endif %}
+      {{ count(row, mode) }}
+    </summary>
+    <ul>
+      {% for child in row.children %}
+      {% if child.node.kind == 'outcome' %}{{ outcome_row(child, mode, current) }}{% else %}{{ branch(child, mode, current, false, anchors) }}{% endif %}
+      {% endfor %}
+    </ul>
+  </details>
+</li>
+{%- endmacro %}
+
+{# `anchors` gives each branch an id to link to. Only the Library page asks
+   for it: the drawer can be open over that page, and ids must not repeat. #}
+{% macro tree(rows, mode, current=none, anchors=false) -%}
+<ul class="tree" data-mode="{{ mode }}">
+  {% for topic in rows.children %}
+  {{ branch(topic, mode, current, true, anchors) }}
+  {% endfor %}
+</ul>
+<style>
+  .tree summary .tree-link { display: inline-flex; flex: 1; min-width: 0; padding: 0; gap: 0.5rem; background: none; }
+  .tree summary .tree-link:hover { text-decoration: underline; background: none; }
+  .tree summary > .name { flex: 1; min-width: 0; }
+</style>
+{%- endmacro %}

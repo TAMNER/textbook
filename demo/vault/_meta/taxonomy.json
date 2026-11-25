@@ -1,0 +1,129 @@
+{
+  "labels": {
+    "level": "Book",
+    "outcome": "Learning objective",
+    "topic": "Chapter",
+    "unit": "Section"
+  },
+  "levels": [
+    {
+      "number": 1,
+      "title": "Financial Management for Small Businesses",
+      "year": 2020
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "L1-LOAN-01a",
+      "statement": "Learn the differences between the following interest rates: the annual percentage rate (APR), the actuarial rate, and the effective rate.",
+      "unit": "L1-LOAN-01"
+    },
+    {
+      "id": "L1-LOAN-01b",
+      "statement": "Learn how to compute the APR, the actuarial rate, and the effective rate on alternative loans.",
+      "unit": "L1-LOAN-01"
+    },
+    {
+      "id": "L1-LOAN-02a",
+      "statement": "Learn how to use the loan equality equation to find a loan's effective interest rate, its constant payment, its term, and its original loan amount.",
+      "unit": "L1-LOAN-02"
+    },
+    {
+      "id": "L1-LOAN-03a",
+      "statement": "Learn how to find the elasticity relationship between interest rates, loan payments, and the term of the constant payment loan.",
+      "unit": "L1-LOAN-03"
+    },
+    {
+      "id": "L1-LOAN-04a",
+      "statement": "Learn how to create an amortization table for constant payment loans.",
+      "unit": "L1-LOAN-04"
+    },
+    {
+      "id": "L1-LOAN-05a",
+      "statement": "Learn how to find break-even points for refinancing loans.",
+      "unit": "L1-LOAN-05"
+    },
+    {
+      "id": "L1-LOAN-06a",
+      "statement": "Learn how to find the effective rate for several disguised interest rate loans including discount loans and points added loans.",
+      "unit": "L1-LOAN-06"
+    }
+  ],
+  "subject": "Financial Management for Small Businesses",
+  "topics": [
+    {
+      "code": "LOAN",
+      "level": 1,
+      "title": "Loan Analysis"
+    }
+  ],
+  "units": [
+    {
+      "id": "L1-LOAN-01",
+      "level": 1,
+      "number": 1,
+      "outcomes": [
+        "L1-LOAN-01a",
+        "L1-LOAN-01b"
+      ],
+      "pathway": null,
+      "title": "Comparing the Actuarial Rate, Annual Percentage Rate (APR), and Effective Interest Rate",
+      "topic": "LOAN"
+    },
+    {
+      "id": "L1-LOAN-02",
+      "level": 1,
+      "number": 2,
+      "outcomes": [
+        "L1-LOAN-02a"
+      ],
+      "pathway": null,
+      "title": "Constant Payment Loans",
+      "topic": "LOAN"
+    },
+    {
+      "id": "L1-LOAN-03",
+      "level": 1,
+      "number": 3,
+      "outcomes": [
+        "L1-LOAN-03a"
+      ],
+      "pathway": null,
+      "title": "Comparing Interest Paid, Loan Term, and Payment Amounts for Constant Payment Loans",
+      "topic": "LOAN"
+    },
+    {
+      "id": "L1-LOAN-04",
+      "level": 1,
+      "number": 4,
+      "outcomes": [
+        "L1-LOAN-04a"
+      ],
+      "pathway": null,
+      "title": "Creating an Amortization Table for Constant Payment Loans",
+      "topic": "LOAN"
+    },
+    {
+      "id": "L1-LOAN-05",
+      "level": 1,
+      "number": 5,
+      "outcomes": [
+        "L1-LOAN-05a"
+      ],
+      "pathway": null,
+      "title": "PVs of Special Loans",
+      "topic": "LOAN"
+    },
+    {
+      "id": "L1-LOAN-06",
+      "level": 1,
+      "number": 6,
+      "outcomes": [
+        "L1-LOAN-06a"
+      ],
+      "pathway": null,
+      "title": "Disguised Interest Rates and Effective Interest Rates",
+      "topic": "LOAN"
+    }
+  ]
+}

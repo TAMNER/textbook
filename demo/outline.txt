@@ -1,0 +1,26 @@
+# The learning objectives listed at the head of chapter 16, "Loan Analysis", of
+# Financial Management for Small Businesses: Financial Statements & Present
+# Value Models (1st OER ed.), by Lindon J. Robison, Steven D. Hanson and
+# J. Roy Black, Michigan State University Libraries, 2020, CC BY 4.0:
+# https://openbooks.lib.msu.edu/financialmanagement1ed/chapter/loan-analysis/
+# The units are the chapter's own sections. The book lists its objectives for
+# the chapter as a whole; placing each under the section that teaches it is
+# this outline's choice, not the book's.
+subject: Financial Management for Small Businesses
+year: 2020
+labels: level=Book, topic=Chapter, unit=Section, outcome=Learning objective
+level 1: Financial Management for Small Businesses
+topic LOAN: Loan Analysis
+unit 1: Comparing the Actuarial Rate, Annual Percentage Rate (APR), and Effective Interest Rate
+- Learn the differences between the following interest rates: the annual percentage rate (APR), the actuarial rate, and the effective rate.
+- Learn how to compute the APR, the actuarial rate, and the effective rate on alternative loans.
+unit 2: Constant Payment Loans
+- Learn how to use the loan equality equation to find a loan's effective interest rate, its constant payment, its term, and its original loan amount.
+unit 3: Comparing Interest Paid, Loan Term, and Payment Amounts for Constant Payment Loans
+- Learn how to find the elasticity relationship between interest rates, loan payments, and the term of the constant payment loan.
+unit 4: Creating an Amortization Table for Constant Payment Loans
+- Learn how to create an amortization table for constant payment loans.
+unit 5: PVs of Special Loans
+- Learn how to find break-even points for refinancing loans.
+unit 6: Disguised Interest Rates and Effective Interest Rates
+- Learn how to find the effective rate for several disguised interest rate loans including discount loans and points added loans.

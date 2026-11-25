@@ -1,0 +1,112 @@
+{
+  "_note": "Hand-written in the shape pageindex.page_index() returns (title, node_id, start_index, end_index, summary, nodes), describing allocating-jars.pdf, whose sections start a new page each. It stands in for a live PageIndex run, which needs a model; replace it with a recorded live result once one has been done by hand.",
+  "doc_name": "allocating-jars",
+  "structure": [
+    {
+      "title": "Allocating a Made-Up Portfolio",
+      "node_id": "0000",
+      "start_index": 1,
+      "end_index": 1,
+      "summary": "Title page: an invented reading about splitting savings between a rainy-day jar and a growth jar."
+    },
+    {
+      "title": "1. Two jars",
+      "node_id": "0001",
+      "start_index": 2,
+      "end_index": 2,
+      "summary": "Introduces the two-jar picture and why near money and far money are run by different rules.",
+      "nodes": [
+        {
+          "title": "1.1 How the split is made",
+          "node_id": "0002",
+          "start_index": 2,
+          "end_index": 2,
+          "summary": "The rainy-day jar is sized by what might be needed soon; the growth jar is the remainder."
+        },
+        {
+          "title": "1.2 Why two jars and not one",
+          "node_id": "0003",
+          "start_index": 2,
+          "end_index": 2,
+          "summary": "One jar would force one answer to two different questions about time."
+        }
+      ]
+    },
+    {
+      "title": "2. The size of the rainy-day jar",
+      "node_id": "0004",
+      "start_index": 3,
+      "end_index": 3,
+      "summary": "The jar grows with how soon, and how uncertainly, the money will be needed.",
+      "nodes": [
+        {
+          "title": "2.1 Horizon",
+          "node_id": "0005",
+          "start_index": 3,
+          "end_index": 3,
+          "summary": "Each need's horizon decides which jar it lives in."
+        },
+        {
+          "title": "2.2 Uncertainty about the horizon",
+          "node_id": "0006",
+          "start_index": 3,
+          "end_index": 3,
+          "summary": "An uncertain need is treated as a near need."
+        }
+      ]
+    },
+    {
+      "title": "3. Calendar rules and threshold rules",
+      "node_id": "0007",
+      "start_index": 4,
+      "end_index": 4,
+      "summary": "Two rules for when to rebalance the drifted jars, compared in a table.",
+      "nodes": [
+        {
+          "title": "3.1 The calendar rule",
+          "node_id": "0008",
+          "start_index": 4,
+          "end_index": 4,
+          "summary": "Rebalance on a fixed date: simple, cheap, and blind to drift between dates."
+        },
+        {
+          "title": "3.2 The threshold rule",
+          "node_id": "0009",
+          "start_index": 4,
+          "end_index": 4,
+          "summary": "Rebalance when a jar's share drifts past a set distance: responsive but needs watching."
+        }
+      ]
+    },
+    {
+      "title": "4. Weights after uneven growth",
+      "node_id": "0010",
+      "start_index": 5,
+      "end_index": 5,
+      "summary": "A worked example of weights drifting when one jar grows and the other does not.",
+      "nodes": [
+        {
+          "title": "4.1 The arithmetic",
+          "node_id": "0011",
+          "start_index": 5,
+          "end_index": 5,
+          "summary": "Each jar's weight is its value over the total; the example drifts four points."
+        },
+        {
+          "title": "4.2 What the drift means",
+          "node_id": "0012",
+          "start_index": 5,
+          "end_index": 5,
+          "summary": "Whether the drift is corrected now or later depends on the rebalancing rule."
+        }
+      ]
+    },
+    {
+      "title": "Summary",
+      "node_id": "0013",
+      "start_index": 6,
+      "end_index": 6,
+      "summary": "Restates the four ideas of the reading in one paragraph."
+    }
+  ]
+}

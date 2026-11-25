@@ -1,0 +1,97 @@
+{# A submitted essay: the answer as typed, the model answer, and the rubric.
+   mode "choose": just submitted; the owner marks it or asks the tutor to.
+   mode "self":   the rubric to tick (also where a failed marking lands).
+   mode "tutor":  the rubric pre-ticked by the tutor, each awarded point with
+                  the words of the answer that earned it, each refused one
+                  with why; the owner may change any tick before confirming.
+   "Mark it myself" only unhides the rubric, so the rubric carries its own
+   "Ask the tutor" button (T) whenever there is an answer to mark, and the
+   click puts up the hint for the rubric (data-hint).
+   The confirm form is the same in every mode. The typed answer travels back
+   with it, though the server logs the answer it holds from the submit. #}
+<div id="card" class="card-face" data-card="{{ card.id }}">
+  <div class="question">
+    <span class="label">Question · {{ card.marks }} mark{% if card.marks != 1 %}s{% endif %}</span>
+    {{ question|safe }}
+  </div>
+  <div class="answer">
+    <span class="label">Your answer</span>
+    {% if typed.strip() %}<div class="essay-typed">{{ typed }}</div>{% else %}<p class="source-wait">You submitted no answer.</p>{% endif %}
+  </div>
+  {% include "_timing.html" %}
+  <div class="answer">
+    <span class="label">Model answer</span>
+    {{ answer|safe }}
+  </div>
+
+  {% set ask_url = "/practice/session/" ~ session.id ~ "/essay/mark" ~ suffix %}
+  {% if mode == "choose" %}
+  <div class="essay-choice" data-essay-choice>
+    <button class="btn large" type="button" data-key="m" data-hint="{{ self_hint }}"
+            onclick="var c=this.closest('#card');c.querySelector('[data-essay-choice]').hidden=true;var f=c.querySelector('[data-essay-rubric]');f.hidden=false;var h=document.getElementById('practice-hint');if(h)h.textContent=this.getAttribute('data-hint');var b=f.querySelector('input[type=checkbox]');if(b)b.focus();">
+      Mark it myself <span class="kbd">M</span></button>
+    <button class="btn primary large" type="button" data-key="t"
+            hx-post="{{ ask_url }}" hx-target="#card" hx-swap="outerHTML" hx-disabled-elt="this">
+      Ask the tutor to mark it <span class="kbd">T</span></button>
+    <p class="essay-wait" aria-live="polite">The tutor is marking your answer against the rubric…</p>
+  </div>
+  {% endif %}
+
+  {% if message %}
+  <p class="essay-message" role="status">{{ message }}</p>
+  {% endif %}
+  {% if mode == "tutor" %}
+  <p class="essay-note">Marked by the tutor. Its ticks are a proposal and you are the judge: change any of them before you confirm.</p>
+  {% endif %}
+
+  <form method="post" action="/practice/session/{{ session.id }}/essay/confirm{{ suffix }}" data-essay-rubric{% if mode == "choose" %} hidden{% endif %}>
+    <textarea name="answer" hidden>{{ typed }}</textarea>
+    <ul class="rubric essay-points">
+      {% for row in rows %}
+      <li>
+        <input type="checkbox" id="point-{{ row.index }}" name="points" value="{{ row.index }}" data-marks="{{ row.marks }}"{% if row.ticked %} checked{% endif %}>
+        <label for="point-{{ row.index }}">{{ row.point }}</label>
+        <span class="marks">{{ row.marks }}</span>
+        {% if row.evidence %}
+        <blockquote class="essay-evidence"><span class="label">Earned by</span>{{ row.evidence }}</blockquote>
+        {% elif row.comment_html %}
+        <div class="essay-comment">{{ row.comment_html|safe }}</div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="essay-total">Total <span data-essay-sum>{{ total }}</span> / {{ card.marks }}</p>
+    <div class="reveal-row essay-actions">
+      {% if mode in ("self", "choose") and can_ask %}
+      <button class="btn large" type="button" data-key="t"
+              hx-post="{{ ask_url }}" hx-target="#card" hx-swap="outerHTML" hx-disabled-elt="this">
+        Ask the tutor to mark it <span class="kbd">T</span></button>
+      {% endif %}
+      <button class="btn primary large" type="submit">Confirm marks</button>
+    </div>
+  </form>
+  {% include "_practice_controls.html" %}
+  <style>
+    .essay-choice { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 2rem; }
+    .essay-choice .essay-wait { flex-basis: 100%; text-align: center; margin: 0.25rem 0 0;
+                                color: var(--muted); font: 0.9rem/1.5 var(--sans); visibility: hidden; }
+    .essay-choice:has(.htmx-request) .essay-wait { visibility: visible; }
+    .essay-message { margin: 1.5rem 0 0; padding: 0.6rem 0.8rem; border-left: 3px solid var(--rule-strong);
+                     background: var(--surface); color: var(--ink); font: 0.95rem/1.5 var(--sans); }
+    .essay-note { margin: 1.5rem 0 0; color: var(--muted); font: 0.9rem/1.5 var(--sans); }
+    .essay-points li { flex-wrap: wrap; }
+    .essay-points label { flex: 1 1 0; min-width: 0; }
+    .essay-points .essay-evidence { flex-basis: 100%; margin: 0.35rem 0 0 1.6rem; padding: 0.1rem 0 0.1rem 0.75rem;
+                                    border-left: 2px solid var(--accent); font: italic 0.95rem/1.5 var(--serif);
+                                    color: var(--ink); white-space: pre-wrap; }
+    .essay-points .essay-evidence .label { display: block; font: normal 0.75rem/1.4 var(--sans); color: var(--muted); }
+    .essay-points .essay-comment { flex-basis: 100%; margin: 0.35rem 0 0 1.6rem; color: var(--muted); font: 0.9rem/1.5 var(--sans); }
+    .essay-points .essay-comment p { margin: 0; }
+    .essay-actions { gap: 0.75rem; flex-wrap: wrap; }
+  </style>
+</div>
+{% if fragment %}
+<span id="practice-hint" hx-swap-oob="true">{{ essay_hint or hint_marking }}</span>
+{% set revealed = true %}
+{% include "_practice_source.html" %}
+{% endif %}

@@ -1,0 +1,31 @@
+{
+  "doc_id": "loan-16-3-2160bf33",
+  "unit": "L1-LOAN-03",
+  "source": "msu",
+  "adapter": "headings",
+  "text": "raw/msu/loan-16-3-2160bf33.text.md",
+  "range_kind": "line",
+  "nodes": [
+    {
+      "id": "0001",
+      "title": "Comparing Interest Paid, Loan Term, and Payment Amounts for Constant Payment Loans",
+      "summary": "An important relationship exists between the loan’s term and total interest paid.",
+      "start": 1,
+      "end": 43,
+      "nodes": [
+        {
+          "id": "0002",
+          "title": "Table 16.7. Point elasticity measures for loans of alternative terms and interest rates.",
+          "summary": "Table 16.7. Point elasticity measures for loans of alternative terms and interest rates.",
+          "start": 31,
+          "end": 41,
+          "nodes": [],
+          "kind": "exhibit",
+          "asset": null
+        }
+      ],
+      "kind": "section",
+      "asset": null
+    }
+  ]
+}

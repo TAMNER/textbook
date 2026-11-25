@@ -1,0 +1,32 @@
+{# One <tr> per coverage row. Used by Home for the All and topic rows, and
+   alone as the fragment `/coverage/<id>` returns when a row is expanded. #}
+{% for row in rows %}
+<tr data-node="{{ row.id }}" data-kind="{{ row.kind }}" data-ancestors="{{ row.ancestors }}"
+    class="depth-{{ row.depth }}{% if row.kind == 'level' %} all{% endif %}{% if row.fill is not none %} row-fill{% else %} untouched{% endif %}"
+    {% if row.fill is not none %}style="--fill: {{ '%.4f'|format(row.fill) }}"{% endif %}>
+  <td class="name-cell">
+    <span class="indent" style="padding-left: {{ (row.depth - 1 if row.depth > 0 else 0) * 1.1 }}rem">
+    {% if row.expandable %}
+    <button type="button" class="expand" aria-expanded="false" aria-label="Show what is under {{ row.id }}"
+            hx-get="/coverage/{{ row.id }}" hx-trigger="expand" hx-target="closest tr" hx-swap="afterend"></button>
+    {% else %}
+    <span class="expand-spacer" aria-hidden="true"></span>
+    {% endif %}
+    {% if row.kind == 'level' %}
+    <span class="row-title">All</span>
+    {% else %}
+    <span class="row-id">{{ row.id }}</span> <span class="row-title" title="{{ row.title }}">{{ row.title }}</span>
+    {% endif %}
+    </span>
+  </td>
+  <td>{{ row.notes_reviewed }} / {{ row.notes_total }}</td>
+  {% if row.fill is not none %}
+  <td>{{ row.cards_seen }} / {{ row.cards_total }}</td>
+  {% else %}
+  <td><span class="dash" title="{% if row.cards_total %}None of its {{ row.cards_total }} {{ 'card' if row.cards_total == 1 else 'cards' }} answered yet{% else %}No cards here yet{% endif %}">Not started</span></td>
+  {% endif %}
+  <td>{% if row.accuracy is not none %}{{ row.accuracy }}%{% endif %}
+    {%- if row.avg_secs is not none %}<span class="row-secs" title="Average time per answer">{{ duration_words(row.avg_secs) }}</span>{% endif %}</td>
+  <td class="actions"><a href="{{ row.read_href }}">Read</a><a href="{{ row.practice_href }}">Practice</a></td>
+</tr>
+{% endfor %}

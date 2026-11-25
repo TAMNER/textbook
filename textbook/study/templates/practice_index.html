@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Practice · Study{% endblock %}
+
+{% block topbar_left %}<span>Practice</span>{% endblock %}
+
+{% block sheet %}
+<header class="sheet-head">
+  <p class="eyebrow">{% if tree %}{{ tree.title }}{% else %}Practice{% endif %}</p>
+  <h1>Practice</h1>
+</header>
+
+{% if card_problems %}
+<div class="message error">
+  <p>The cards could not be read:</p>
+  <ul>{% for p in card_problems %}<li>{{ p }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<section class="practice-continue">
+  <a class="btn primary large" href="/practice/continue">Continue</a>
+  {% if counts %}
+  <span class="practice-counts">{{ counts.due }} due · {{ counts.new }} new · {{ counts.done }} done today</span>
+  {% endif %}
+</section>
+
+{% if problem %}
+<p class="message error">{{ problem }}</p>
+{% else %}
+<p class="practice-lead">Or practise every card under a {{ labels.topic|lower }}, {{ labels.unit|lower }} or {{ labels.outcome|lower }}, due or not. Each row shows cards answered / total.</p>
+<ul class="tree practice-tree">
+  {% for topic, tcov, units in rows %}
+  <li>
+    <details open>
+      <summary>
+        <span class="id">{{ topic.id }}</span><span class="name">{{ topic.title }}</span>
+        <span class="count">{{ tcov.cards_seen }} / {{ tcov.cards_total }}</span>
+        {% if tcov.cards_total %}<a class="practice-go" href="/practice/{{ topic.id }}">Practice</a>{% endif %}
+      </summary>
+      <ul>
+        {% for unit, ucov, outcomes in units %}
+        <li>
+          <details>
+            <summary>
+              <span class="id">{{ unit.id }}</span><span class="name">{{ unit.title }}</span>
+              <span class="count">{{ ucov.cards_seen }} / {{ ucov.cards_total }}</span>
+              {% if ucov.cards_total %}<a class="practice-go" href="/practice/{{ unit.id }}">Practice</a>{% endif %}
+            </summary>
+            <ul>
+              {% for outcome, ocov in outcomes %}
+              <li>
+                {% if ocov.cards_total %}
+                <a href="/practice/{{ outcome.id }}">
+                  <span class="id">{{ outcome.id }}</span><span class="name">{{ outcome.title }}</span>
+                  <span class="count">{{ ocov.cards_seen }} / {{ ocov.cards_total }}</span>
+                </a>
+                {% else %}
+                <span class="row">
+                  <span class="id">{{ outcome.id }}</span><span class="name">{{ outcome.title }}</span>
+                  <span class="count">no cards</span>
+                </span>
+                {% endif %}
+              </li>
+              {% endfor %}
+            </ul>
+          </details>
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
+
+{% block hint %}Continue serves what is due, then today's new cards{% endblock %}
+
+{% block scripts %}
+<style>
+  .practice-continue { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
+  .practice-counts { font: 0.9rem/1.3 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .practice-lead { font: 0.9rem/1.5 var(--sans); color: var(--ink-soft); }
+  .practice-go { flex: none; font: 500 0.78rem/1.2 var(--sans); }
+  .tree.practice-tree .practice-go { padding: 0.1rem 0.4rem; }
+</style>
+{% endblock %}

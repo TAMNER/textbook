@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Grill · Study{% endblock %}
+
+{% block topbar_left %}<span>Grill</span>{% endblock %}
+
+{% block sheet %}
+<header class="sheet-head">
+  <p class="eyebrow">Grill</p>
+  <h1>Explain it aloud</h1>
+  <p class="statement">One {{ labels.outcome|lower if labels else 'outcome' }} at a time. You explain it without notes, in about {{ target_minutes }} minutes; your explanation is marked against the note's key points, which you do not see first (the best {{ counted }} count towards the pass), and one follow-up question goes after the weakest of them.</p>
+</header>
+
+{% if next %}
+<section class="grill-next">
+  <p class="eyebrow">Next · {{ next.id }} · {{ next.why }}</p>
+  <p class="grill-statement">{{ next.title }}</p>
+  <a class="btn primary large" href="/grill/{{ next.id }}" data-key=" ">Start <span class="kbd">Space</span></a>
+</section>
+{% if rows %}
+<h2 class="grill-after">After that</h2>
+<ul class="grill-list">
+  {% for row in rows %}
+  <li><a href="/grill/{{ row.id }}"><span class="id">{{ row.id }}</span><span class="name">{{ row.title }}</span><span class="why">{{ row.why }}</span></a></li>
+  {% endfor %}
+</ul>
+{% if waiting %}<p class="muted">and {{ waiting }} more.</p>{% endif %}
+{% endif %}
+{% else %}
+<p class="message">Nothing to grill yet. Each {{ labels.outcome|lower if labels else 'outcome' }} is asked once you have answered one of its cards, so <a href="/practice/continue">practise some cards</a> first; one you have explained comes back after a day if it was not passed, and after three if it was.</p>
+{% endif %}
+{% if done_today %}<p class="muted grill-done">{{ done_today }} explained today.</p>{% endif %}
+
+<style>
+  .grill-next { padding: 1.25rem 1.4rem 1.4rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+  .grill-next .eyebrow, .grill-after { font: 600 0.72rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.6rem; }
+  .grill-after { margin-top: 2rem; }
+  .grill-statement { font: 1.25rem/1.5 var(--serif); margin: 0 0 1.2rem; }
+  .grill-list { list-style: none; margin: 0; padding: 0; }
+  .grill-list a { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: baseline;
+                  padding: 0.5rem 0.25rem; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
+  .grill-list a:hover { background: var(--surface); }
+  .grill-list .id { font: 0.78rem/1.2 var(--mono); color: var(--muted); }
+  .grill-list .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .grill-list .why { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+  .grill-done { margin-top: 1.5rem; }
+</style>
+{% endblock %}
+
+{% block hint %}{% if next %}Space to start{% endif %}{% endblock %}

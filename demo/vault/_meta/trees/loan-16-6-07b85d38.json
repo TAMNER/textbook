@@ -1,0 +1,20 @@
+{
+  "doc_id": "loan-16-6-07b85d38",
+  "unit": "L1-LOAN-06",
+  "source": "msu",
+  "adapter": "headings",
+  "text": "raw/msu/loan-16-6-07b85d38.text.md",
+  "range_kind": "line",
+  "nodes": [
+    {
+      "id": "0001",
+      "title": "Disguised Interest Rates and Effective Interest Rates",
+      "summary": "One of the challenges financial managers face when considering borrowing decisions is knowing the actual cost of borrowing—or, stated another way, knowing the…",
+      "start": 1,
+      "end": 81,
+      "nodes": [],
+      "kind": "section",
+      "asset": null
+    }
+  ]
+}

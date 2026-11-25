@@ -1,0 +1,51 @@
+{
+  "doc_id": "loan-16-2-f033b834",
+  "unit": "L1-LOAN-02",
+  "source": "msu",
+  "adapter": "headings",
+  "text": "raw/msu/loan-16-2-f033b834.text.md",
+  "range_kind": "line",
+  "nodes": [
+    {
+      "id": "0001",
+      "title": "Constant Payment Loans",
+      "summary": "Having defined interest rates in financial models, we now use PV models to analyze the most common type of loan, the constant payment loan.",
+      "start": 1,
+      "end": 108,
+      "nodes": [
+        {
+          "id": "0002",
+          "title": "Table 16.4. Finding the Loan Amount in a Constant Payment Loan",
+          "summary": "Table 16.4. Finding the Loan Amount in a Constant Payment Loan",
+          "start": 53,
+          "end": 63,
+          "nodes": [],
+          "kind": "exhibit",
+          "asset": null
+        },
+        {
+          "id": "0003",
+          "title": "Table 16.5. Finding the Constant Loan Payment",
+          "summary": "Table 16.5. Finding the Constant Loan Payment",
+          "start": 77,
+          "end": 87,
+          "nodes": [],
+          "kind": "exhibit",
+          "asset": null
+        },
+        {
+          "id": "0004",
+          "title": "Table 16.6. Finding the Number of Payments required to Retire a Loan",
+          "summary": "Table 16.6. Finding the Number of Payments required to Retire a Loan",
+          "start": 97,
+          "end": 108,
+          "nodes": [],
+          "kind": "exhibit",
+          "asset": null
+        }
+      ],
+      "kind": "section",
+      "asset": null
+    }
+  ]
+}

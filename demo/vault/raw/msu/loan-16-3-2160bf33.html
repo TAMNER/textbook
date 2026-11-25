@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Comparing Interest Paid, Loan Term, and Payment Amounts for Constant Payment Loans</title></head>
+<body>
+<h1>Comparing Interest Paid, Loan Term, and Payment Amounts for Constant Payment Loans</h1>
+<p>An important relationship exists between the loan’s term and total interest paid. To illustrate, consider a $30,000 loan at 15% APR to be repaid in monthly payments over 30 years. The monthly payment for this loan is $379.33. Total interest TI paid on a constant payment loan is found by multiplying the constant loan payment A times the term of the loan <em>mn</em>, minus the amount of the loan <em>L</em><sub>0</sub>:</p>
+<p class="ql-center-displayed-equation" style="line-height: 18px;"><span class="ql-right-eqno"> (16.13) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">TI = (A)(mn)- L_0 = (\$379.33)(360)-\$30,000= \$106,560</annotation></semantics></math></p>
+<p>In this case, the total interest paid is $106,560.</p>
+<p>Increasing the payment amount by 10% to $417.27 reduces the term of the loan by 48% to just over 15.36 years (verify the results above using Excel). Meanwhile, total interest paid is reduced by 56% to $46,961.</p>
+<p>The term reduction in response to an increased loan payment is not always so significant. For example, if the above loan had an 8% APR, the monthly payment would equal $220.13 instead of $379.22. Increasing the payment by 10% would decrease the term of the loan by only 27% from 30 years to 21.93 years, and the total interest paid would be decreased by 32% from $49,247 to $33,722.</p>
+<p>It would be useful to know how changing the term of the loan affects payment size and total interest paid. It can be shown that as <em>mn</em> becomes large, the payment <em>A</em> approaches the interest cost per period, i.e., the smallest payment possible equals the interest charged on the outstanding loan balance. If the borrower wished to minimize his or her payment, the appropriate term is the one that permits the borrower to repay only interest. The shortest repayment period, on the other hand, is one. Obviously, there is a trade-off between the size of the loan payment and the length of the loan.</p>
+<p>The point elasticity of term, measured in years n with respect to the payment <em>A</em>, measures the percentage change in the term n in response to a 1% change in the loan payment. The term elasticity, <em>E(n,A)</em>, has been calculated as:</p>
+<p class="ql-center-displayed-equation" style="line-height: 36px;"><span class="ql-right-eqno"> (16.14) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">E_{n,A}= \dfrac{1-e^{rm}}{rn} &lt; 0</annotation></semantics></math></p>
+<p>For example, a 30-year loan and an APR of 15% would have an elasticity of term equal to:</p>
+<p class="ql-center-displayed-equation" style="line-height: 46px;"><span class="ql-right-eqno"> (16.15) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">E_{n,A}= \dfrac{1-e^{(.15)(30)}}{(.15)(30)}= -19.78\% &lt; 0</annotation></semantics></math></p>
+<p>In other words, increasing the payment by 1% would decrease the term by approximately 19.78%. In contrast, the arc elasticity, rather than the point elasticity, compares the percentage change in the loan term to a 10% increase in the loan payment and finds the percentage change in the term to equal 48%, or an arc elasticity of term equal to 4.8%. Note that a point elasticity of 19.78% versus an arc elasticity of 48% is the result of comparing large changes in loan payments of 10% versus comparing tiny changes in loan payments (e.g. .00001%). See Table 16.7 of point elasticities below.</p>
+<table class="grid" style="width: 548px;"><caption>Table 16.7. Point elasticity measures for loans of alternative terms and interest rates.</caption>
+<thead>
+<tr class="shaded">
+<td style="width: 72.0625px;"><em>n</em> /<em> r</em> %</td>
+<td style="text-align: center; width: 56.0625px;">1%</td>
+<td style="text-align: center; width: 56.0625px;">5%</td>
+<td style="text-align: center; width: 67.0625px;">7.5%</td>
+<td style="text-align: center; width: 71.0625px;">10%</td>
+<td style="text-align: center; width: 86.0625px;">15%</td>
+<td style="text-align: center; width: 81.0625px;">20%</td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="shaded" style="text-align: center; width: 72.0625px;">1</td>
+<td style="text-align: right; width: 56.0625px;">1.01</td>
+<td style="text-align: right; width: 56.0625px;">1.03</td>
+<td style="text-align: right; width: 67.0625px;">1.04</td>
+<td style="text-align: right; width: 71.0625px;">1.05</td>
+<td style="text-align: right; width: 86.0625px;">1.08</td>
+<td style="text-align: right; width: 81.0625px;">1.11</td>
+</tr>
+<tr>
+<td class="shaded" style="text-align: center; width: 72.0625px;">5</td>
+<td style="text-align: right; width: 56.0625px;">1.08</td>
+<td style="text-align: right; width: 56.0625px;">1.14</td>
+<td style="text-align: right; width: 67.0625px;">1.21</td>
+<td style="text-align: right; width: 71.0625px;">1.30</td>
+<td style="text-align: right; width: 86.0625px;">1.49</td>
+<td style="text-align: right; width: 81.0625px;">1.72</td>
+</tr>
+<tr>
+<td class="shaded" style="text-align: center; width: 72.0625px;">10</td>
+<td style="text-align: right; width: 56.0625px;">1.17</td>
+<td style="text-align: right; width: 56.0625px;">1.30</td>
+<td style="text-align: right; width: 67.0625px;">1.49</td>
+<td style="text-align: right; width: 71.0625px;">1.72</td>
+<td style="text-align: right; width: 86.0625px;">2.32</td>
+<td style="text-align: right; width: 81.0625px;">3.19</td>
+</tr>
+<tr>
+<td class="shaded" style="text-align: center; width: 72.0625px;">15</td>
+<td style="text-align: right; width: 56.0625px;">1.26</td>
+<td style="text-align: right; width: 56.0625px;">1.49</td>
+<td style="text-align: right; width: 67.0625px;">1.85</td>
+<td style="text-align: right; width: 71.0625px;">2.32</td>
+<td style="text-align: right; width: 86.0625px;">3.77</td>
+<td style="text-align: right; width: 81.0625px;">6.36</td>
+</tr>
+<tr>
+<td class="shaded" style="text-align: center; width: 72.0625px;">20</td>
+<td style="text-align: right; width: 56.0625px;">1.37</td>
+<td style="text-align: right; width: 56.0625px;">1.72</td>
+<td style="text-align: right; width: 67.0625px;">2.32</td>
+<td style="text-align: right; width: 71.0625px;">3.19</td>
+<td style="text-align: right; width: 86.0625px;">6.36</td>
+<td style="text-align: right; width: 81.0625px;">13.40</td>
+</tr>
+<tr>
+<td class="shaded" style="text-align: center; width: 72.0625px;">25</td>
+<td style="text-align: right; width: 56.0625px;">1.49</td>
+<td style="text-align: right; width: 56.0625px;">1.99</td>
+<td style="text-align: right; width: 67.0625px;">2.94</td>
+<td style="text-align: right; width: 71.0625px;">4.47</td>
+<td style="text-align: right; width: 86.0625px;">11.07</td>
+<td style="text-align: right; width: 81.0625px;">29.48</td>
+</tr>
+<tr>
+<td class="shaded" style="text-align: center; width: 72.0625px;">30</td>
+<td style="text-align: right; width: 56.0625px;">1.49</td>
+<td style="text-align: right; width: 56.0625px;">2.32</td>
+<td style="text-align: right; width: 67.0625px;">3.77</td>
+<td style="text-align: right; width: 71.0625px;">6.36</td>
+<td style="text-align: right; width: 86.0625px;">19.78</td>
+<td style="text-align: right; width: 81.0625px;">67.07</td>
+</tr>
+<tr>
+<td class="shaded" style="text-align: center; width: 72.0625px;">60</td>
+<td style="text-align: right; width: 56.0625px;">2.99</td>
+<td style="text-align: right; width: 56.0625px;">6.36</td>
+<td style="text-align: right; width: 67.0625px;">19.78</td>
+<td style="text-align: right; width: 71.0625px;">67.07</td>
+<td style="text-align: right; width: 86.0625px;">900.23</td>
+<td style="text-align: right; width: 81.0625px;">13,563.00</td>
+</tr>
+</tbody>
+</table>
+<p><span style="text-decoration: underline;"><strong>Example 16.4.</strong></span><em> Term and Loan Payment Trade-Offs. </em>Lucy Landlord is financing the renovation of a property. She needs a loan for $28,000. Her lender offers her a loan for 20 years at the current interest rate of 15%. She calculates her annual payment to be $4,473.32. If she increases her payment by 1% to $4,518.05, her term is reduced to 19 years, or a reduction of 5%. This percentage reduction is nearly equal to the tabled value of 6.36 in the Table 16.1, found at the intersection of the row labeled 20 and the column labeled 0.15. Large percentage increases in <em>A</em>, such as 10%, may not be accurately reflected in the table of point elasticities. This is because the percentage changes in n with respect to <em>A</em> are large compared to the very small changes in n with respect to <em>A</em> used to calculate the table.</p>
+</body></html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Constant Payment Loans</title></head>
+<body>
+<h1>Constant Payment Loans</h1>
+<p>Having defined interest rates in financial models, we now use PV models to analyze the most common type of loan, the constant payment loan. Constant payment loans are repaid with a series of equal payments <em>A</em> at equal time intervals. These payments may occur <em>m</em> times during a year over <em>n</em> years, yielding a total of <em>mn</em> payments.</p>
+<p>The fundamental equality is that the sum of the loan payments discounted at the actuarial interest rate must equal the amount loaned. The relationship between loan amount, <math display="inline"><semantics><annotation encoding="application/x-tex">L_0</annotation></semantics></math>, received in time-period zero, with payment <em>A,</em> made for <em>mn</em> periods, at actuarial interest rate (<em>r<sup>f</sup>/m</em>) beginning in period one, is:</p>
+<p class="ql-center-displayed-equation" style="line-height: 70px;"><span class="ql-right-eqno"> (16.5) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">L_0 = \dfrac {A}{1+ \dfrac{r^f}{m}} + \dfrac {A}{\left(1+ \dfrac{r^f}{m}\right)^2} + \cdots + \dfrac {A}{\left(1+ \dfrac{r^f}{m}\right)^{mn}}</annotation></semantics></math></p>
+<p>In this formula, the actuarial rate (<em>r<sup>f</sup>/m</em>) is the IRR for the PV model, and since loan payments are constant, it is unique.</p>
+<p>A sum that will prove useful in several calculations is the following:</p>
+<p class="ql-center-displayed-equation" style="line-height: 73px;"><span class="ql-right-eqno"> (16.6) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">US_0\left(\dfrac{r^f}{m}, mn\right) = \dfrac {A}{1+ \dfrac{r^f}{m}} + \dfrac {A}{\left(1+ \dfrac{r^f}{m}\right)^2} + \cdots + \dfrac {A}{\left(1+ \dfrac{r^f}{m}\right)^{mn}}</annotation></semantics></math></p>
+<p>The notation <em>US</em><sub>0</sub>(<em>r<sup>f</sup>/m, mn</em>) stands for the present value of a uniform series of $1 payments discounted at the actuarial rate (<em>r<sup>f</sup>/m</em>) for (<em>mn</em>) periods. This shorthand notation allows us to rewrite equation (16.2) as:</p>
+<p class="ql-center-displayed-equation" style="line-height: 45px;"><span class="ql-right-eqno"> (16.7) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">L_0 = AUS_0 \left(\dfrac{r^f}{m}, mn\right)</annotation></semantics></math></p>
+<p>Recall that with one equation we can solve for at most one unknown variable. From equation (16.7) if we know <em>A</em> and <em>US</em><sub>0</sub>(<em>r<sup>f</sup>/m, mn</em>) we can find loan amount <em>L</em><sub>0</sub> that <em>mn</em> payments of amount A discounted at actuarial rate (<em>r<sup>f</sup>/m</em>) will repay.</p>
+<p>Suppose we solve for <em>A</em> in equation (16.7). The result is:</p>
+<p class="ql-center-displayed-equation" style="line-height: 67px;"><span class="ql-right-eqno"> (16.8) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">A = \dfrac{L_0}{US_0\left(\dfrac{r^f}{m}, mn\right)}</annotation></semantics></math></p>
+<p>From equation (16.8) if we know <em>L</em><sub>0</sub> and <em>US</em><sub>0</sub>(<em>r<sup>f</sup>/m, mn</em>)<em>, </em>we can find constant loan payment <em>A,</em> that, if discounted at actuarial rate (<em>r<sup>f</sup>/m</em>) for <em>mn</em> periods, will repay loan amount <em>L</em><sub>0</sub>.</p>
+<p>Suppose we solve for <em>US</em><sub>0</sub>(<em>r<sup>f</sup>/m, mn</em>) in equation (16.7). The result is:</p>
+<p class="ql-center-displayed-equation" style="line-height: 45px;"><span class="ql-right-eqno"> (16.9) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">US_0\left(\dfrac{r^f}{m}, mn\right) = \dfrac{L_0}{A}</annotation></semantics></math></p>
+<p>If we know <em>A</em> and loan amount <em>L</em><sub>0</sub> in equation (16.9) we can find <em>r<sup>f</sup></em>, <em>m</em>, or <em>n</em>, that constant loan payment <em>A</em> discounted at actuarial rate (<em>r<sup>f</sup>/m</em>) for <em>mn</em> periods will repay.</p>
+<p>Fortunately, the calculations described in equations (16.7), (16.8), and (16.9) can be easily performed using Excel.</p>
+<p><strong><span style="text-decoration: underline;">Example 16.1.</span></strong><em> Loan amount supported by a constant payment loan</em>. Suppose a borrower can make constant payments of $150 per month for 48 months (four years). The borrower wants to know what size loan can be repaid if the APR interest rate is 5% and the actuarial rate is .05/12 = .42%. Using equation (16.8) we can solve for the loan amount supported by the constant loan payment of $150 using the formula below:</p>
+<p class="ql-center-displayed-equation" style="line-height: 45px;"><span class="ql-right-eqno"> (16.10) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">L_0 = AUS_0 \left(\dfrac{r^f}{m}, mn\right) = \$150\,US_0 \left(\dfrac{.05}{12},48\right)</annotation></semantics></math></p>
+<p>We solve the equation above using Excel’s PV function in Table 16.4.</p>
+<table class="grid" style="border-collapse: collapse; height: 126px;"><caption>Table 16.4. Finding the Loan Amount in a Constant Payment Loan</caption>
+<tbody>
+<tr style="height: 14px;">
+<td style="width: 31.0625px; height: 14px;"><strong>B7</strong></td>
+<td colspan="2" style="width: 327.063px; height: 14px; text-align: right;"><strong><em>Function</em>:</strong></td>
+<td style="width: 187.063px; height: 14px; text-align: left;">=PV(B3/B4,B4*B5,B6,,0)</td>
+</tr>
+<tr class="shaded" style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;"></td>
+<td style="width: 190.063px; text-align: center; height: 14px;">A</td>
+<td style="width: 123.063px; text-align: center; height: 14px;"><strong>B</strong></td>
+<td style="width: 187.063px; text-align: center; height: 14px;">C</td>
+</tr>
+<tr style="height: 12px;">
+<td class="shaded" style="width: 31.0625px; height: 12px;">1</td>
+<td colspan="3" style="height: 12px; width: 528.063px;">Finding the loan amount in a constant payment loan</td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;">2</td>
+<td colspan="3" style="width: 190.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 16px;">
+<td class="shaded" style="width: 31.0625px; height: 16px;">3</td>
+<td style="width: 190.063px; height: 16px;">rate</td>
+<td style="width: 123.063px; height: 16px; text-align: right;">.05</td>
+<td style="width: 187.063px; height: 16px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;">4</td>
+<td style="width: 190.063px; height: 14px;">m</td>
+<td style="width: 123.063px; height: 14px; text-align: right;">12</td>
+<td style="width: 187.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;">5</td>
+<td style="width: 190.063px; height: 14px;">n</td>
+<td style="width: 123.063px; height: 14px; text-align: right;">4</td>
+<td style="width: 187.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;">6</td>
+<td style="width: 190.063px; height: 14px;">pmt</td>
+<td style="width: 123.063px; text-align: right; height: 14px;">-150</td>
+<td style="width: 187.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;"><strong>7</strong></td>
+<td style="width: 190.063px; height: 14px;">PV</td>
+<td style="width: 123.063px; text-align: right; height: 14px;">$6,513.44</td>
+<td style="width: 187.063px; height: 14px;">“=PV(rate/m,mn,pmt,,0)</td>
+</tr>
+</tbody>
+</table>
+<p>The answer displayed is: $6,513.44. In other words, 48 monthly payments of $150 on a loan charging a 5% APR interest rate and a monthly actuarial interest rate of .42% will repay a loan in the amount of $6,513.44.</p>
+<p><span style="text-decoration: underline;"><strong>Example 16.2.</strong></span> <em>Constant Payment Loan Annuities.</em> Suppose $5,000 is borrowed from a lending institution for five years at an APR of 12% or a monthly actuarial rate of 1%. The loan is to be repaid with 60 equal monthly installments. What is the payment or annuity necessary to retire the loan?</p>
+<p>Using equation (16.4) we can solve for the payment that repays the $5,000 loan:</p>
+<p class="ql-center-displayed-equation" style="line-height: 68px;"><span class="ql-right-eqno"> (16.11) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">A = \dfrac{L_0}{US_0\left(\dfrac{r^f}{m}, mn\right)} = \dfrac{\$5,00}{US_0(.01,60)}</annotation></semantics></math></p>
+<p>We solve for the loan payment using Excel’s PMT function in Table 16.5. The answer displayed is: –$111.22 which means that 60 payments of $111.22 on a loan charging 12% APR interest and a monthly actuarial interest rate of 1% will repay a loan in the amount of $5,000.</p>
+<table class="grid" style="border-collapse: collapse; height: 126px;"><caption>Table 16.5. Finding the Constant Loan Payment</caption>
+<tbody>
+<tr style="height: 14px;">
+<td style="width: 31.0625px; height: 14px;"><strong>B6</strong></td>
+<td colspan="2" style="width: 327.063px; height: 14px; text-align: right;"><strong><em>Function</em>:</strong></td>
+<td style="width: 187.063px; height: 14px; text-align: left;">=PV(B3/B4,B4*B5,B7,,0)</td>
+</tr>
+<tr class="shaded" style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;"></td>
+<td style="width: 190.063px; text-align: center; height: 14px;">A</td>
+<td style="width: 123.063px; text-align: center; height: 14px;"><strong>B</strong></td>
+<td style="width: 187.063px; text-align: center; height: 14px;">C</td>
+</tr>
+<tr style="height: 12px;">
+<td class="shaded" style="width: 31.0625px; height: 12px;">1</td>
+<td colspan="3" style="height: 12px; width: 528.063px;">Finding the loan amount in a constant payment loan</td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;">2</td>
+<td colspan="3" style="width: 528.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 16px;">
+<td class="shaded" style="width: 31.0625px; height: 16px;">3</td>
+<td style="width: 190.063px; height: 16px;">rate</td>
+<td style="width: 123.063px; height: 16px; text-align: right;">0.12</td>
+<td style="width: 187.063px; height: 16px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;">4</td>
+<td style="width: 190.063px; height: 14px;">m</td>
+<td style="width: 123.063px; height: 14px; text-align: right;">12</td>
+<td style="width: 187.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;">5</td>
+<td style="width: 190.063px; height: 14px;">n</td>
+<td style="width: 123.063px; height: 14px; text-align: right;">5</td>
+<td style="width: 187.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;"><strong>6</strong></td>
+<td style="width: 190.063px; height: 14px;">pmt</td>
+<td style="width: 123.063px; text-align: right; height: 14px;">($111.22)</td>
+<td style="width: 187.063px; height: 14px;">“=pmt(rate/m,mn,PV,,0)</td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;">7</td>
+<td style="width: 190.063px; height: 14px;">PV</td>
+<td style="width: 123.063px; text-align: right; height: 14px;">$5,000.00</td>
+<td style="width: 187.063px; height: 14px;"></td>
+</tr>
+</tbody>
+</table>
+<p><strong><span style="text-decoration: underline;">Example 16.3.</span> </strong><em>Loan term required to retire a constant payment loan. </em>Suppose a borrower can make constant payments of $150 per month. The borrower wants to know how many monthly payments will be required to retire a loan of $8,000 if the APR interest rate is 6% and the monthly actuarial rate is .5%. Using equation (16.9) we can solve for the term of the loan required to retire the loan.</p>
+<p class="ql-center-displayed-equation" style="line-height: 39px;"><span class="ql-right-eqno"> (16.12) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">US_0(.005, mn) = \dfrac{L_0}{A} =\dfrac {\$8,000}{\$150.00}</annotation></semantics></math></p>
+<p>We solve the equation using Excel’s NPER function shown in Table 16.6. The answer displayed is 62.19 which means that 62 regular payments and one partial payment will be required to retire a loan of $8,000 if the APR interest rate charged on the loan is 6%.</p>
+<table class="grid" style="border-collapse: collapse;"><caption>Table 16.6. Finding the Number of Payments required to Retire a Loan</caption>
+<tbody>
+<tr style="height: 14px;">
+<td style="width: 31.0625px; height: 14px;"><strong>B8</strong></td>
+<td colspan="2" style="width: 327.063px; height: 14px; text-align: right;"><strong><em>Function</em>:</strong></td>
+<td style="width: 187.063px; height: 14px; text-align: left;">=NPER(B3/B4,B6,B7,,0)</td>
+</tr>
+<tr class="shaded" style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;"></td>
+<td style="width: 190.063px; text-align: center; height: 14px;">A</td>
+<td style="width: 123.063px; text-align: center; height: 14px;"><strong>B</strong></td>
+<td style="width: 187.063px; text-align: center; height: 14px;">C</td>
+</tr>
+<tr style="height: 12px;">
+<td class="shaded" style="width: 31.0625px; height: 12px;">1</td>
+<td colspan="3" style="height: 12px; width: 528.063px;">Finding the number of payments required to retire a loan</td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;">2</td>
+<td colspan="3" style="width: 528.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 16px;">
+<td class="shaded" style="width: 31.0625px; height: 16px;">3</td>
+<td style="width: 190.063px; height: 16px;">rate</td>
+<td style="width: 123.063px; height: 16px; text-align: right;">0.06</td>
+<td style="width: 187.063px; height: 16px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;">4</td>
+<td style="width: 190.063px; height: 14px;">m</td>
+<td style="width: 123.063px; height: 14px; text-align: right;">12</td>
+<td style="width: 187.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;">5</td>
+<td style="width: 190.063px; height: 14px;">n</td>
+<td style="width: 123.063px; height: 14px; text-align: right;"></td>
+<td style="width: 187.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;">6</td>
+<td style="width: 190.063px; height: 14px;">pmt</td>
+<td style="width: 123.063px; text-align: right; height: 14px;">-150</td>
+<td style="width: 187.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 31.0625px; height: 14px;">7</td>
+<td style="width: 190.063px; height: 14px;">PV</td>
+<td style="width: 123.063px; text-align: right; height: 14px;">$8,000.00</td>
+<td style="width: 187.063px; height: 14px;"></td>
+</tr>
+<tr>
+<td class="shaded" style="width: 31.0625px;"><strong>8</strong></td>
+<td style="width: 190.063px;">nper</td>
+<td style="width: 123.063px; text-align: right;">62.18593</td>
+<td style="width: 187.063px;">“=NPER(rate/m,pmt,PV,,0)</td>
+</tr>
+</tbody>
+</table>
+</body></html>

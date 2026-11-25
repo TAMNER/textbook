@@ -1,0 +1,57 @@
+[project]
+name = "textbook"
+version = "0.1.0"
+description = "Tooling for an agent-maintained outcome-spine wiki (the vault is the repository root)"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2",
+    "python-frontmatter>=1.1",
+    "pyyaml>=6",
+    "anthropic>=1.5",
+    "claude-agent-sdk>=0.2",
+    "pypdf>=6",
+    "ebooklib>=0.19",
+    "python-docx>=1.2",
+    "beautifulsoup4>=4.13",
+    "pageindex",
+    "tiktoken",
+    "genanki>=0.13",
+    "pypandoc-binary>=1.13",
+    "matplotlib>=3.8",
+    # Reads a formula's structure, so a note may restate one in its own hand
+    # and still be verified against the source; see formulas.structural_key.
+    # antlr4 is parse_latex's backend and its version is pinned to sympy's.
+    "sympy>=1.13",
+    "antlr4-python3-runtime==4.11",
+    # The study app (`textbook serve`): a local web surface over the vault.
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+    "markdown-it-py>=3",
+    "mdit-py-plugins>=0.4",
+    "fsrs>=6",
+]
+
+[project.scripts]
+textbook = "textbook.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "reportlab>=4", "httpx>=0.27"]
+# Speech to text for Grill, on this machine. Without it explanations are typed.
+voice = ["faster-whisper>=1.1"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["textbook", "textbook.study"]
+
+[tool.setuptools.package-data]
+textbook = ["prompts/*.md", "templates/*.md"]
+"textbook.study" = ["templates/*.html", "static/*"]

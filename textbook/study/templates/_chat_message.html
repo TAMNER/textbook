@@ -1,0 +1,40 @@
+{# One exchange, appended to the thread: the owner's message (with any quote
+   above it) and the tutor's reply, or a plain message saying why there is
+   none. The reply HTML comes from render_markdown, which escapes raw HTML.
+   The conversation id goes back to the form out of band.
+
+   A reply that may be filed carries a "File this answer" control; POST
+   /chat/file renders this same template with `filing` set, and that result
+   replaces the control: where the answer went, or why it could not go. #}
+{% if filing %}
+<p class="chat-file chat-file-result{% if not filed_name %} refused{% endif %}" data-chat-file-slot role="status">
+  {% if filed_name %}
+  Filed as queries/{{ filed_name }}. {% if filed_page %}<a href="{{ filed_page }}">Open it here</a> · {% endif %}<a href="{{ filed_href }}">Open in Obsidian</a>
+  {% else %}
+  {{ filed_reason }}
+  {% endif %}
+</p>
+{% else %}
+<article class="chat-message owner">
+  {% if quote %}<blockquote class="chat-quoted">{{ quote }}</blockquote>{% endif %}
+  <p>{{ message }}</p>
+</article>
+{% if failure %}
+<article class="chat-message tutor failed" role="status" data-retry="{{ message }}">
+  <p>{{ failure }}</p>
+</article>
+{% else %}
+<article class="chat-message tutor"{% if highlight %} data-highlight="{{ highlight }}"{% endif %}>
+  {{ reply_html|safe }}
+  {% if file_index is not none %}
+  <p class="chat-file" data-chat-file-slot>
+    <button type="button" class="quiet" data-chat-file
+            hx-post="/chat/file" hx-vals='{{ {"conversation": conversation, "index": file_index|string}|tojson }}'
+            hx-target="closest [data-chat-file-slot]" hx-swap="outerHTML" hx-disabled-elt="this"
+            title="Save this answer to the vault as a query note">File this answer</button>
+  </p>
+  {% endif %}
+</article>
+{% endif %}
+<input type="hidden" name="conversation" id="chat-conversation" value="{{ conversation }}" hx-swap-oob="true">
+{% endif %}

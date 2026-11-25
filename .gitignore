@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+
+# What running the demo writes: compiled output, the review log and the
+# study settings. A visitor trying the demo should not dirty the tree.
+demo/vault/_build/
+demo/vault/_meta/reviews.jsonl
+demo/vault/_meta/study.json

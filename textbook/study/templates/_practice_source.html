@@ -1,0 +1,14 @@
+{# The Source panel during practice: hidden until the answer is revealed, then
+   loaded from the Library's /source route. #}
+<div id="source-panel"{% if fragment %} hx-swap-oob="true"{% endif %}>
+  <h3>Source</h3>
+  {% if not outcome %}
+  <p class="source-wait">This card has no outcome, so there is no source to show.</p>
+  {% elif revealed %}
+  <div hx-get="/source/{{ outcome }}" hx-trigger="load" hx-swap="outerHTML">
+    <p class="source-wait">Loading the source…</p>
+  </div>
+  {% else %}
+  <p class="source-wait">Shown once the answer is revealed.</p>
+  {% endif %}
+</div>

@@ -1,0 +1,13 @@
+# The outline the fixture vault under tests/fixtures/vault was loaded from.
+# Invented subject, invented statements. Loading it into a copy of that vault
+# must change nothing: the taxonomy, index, and notes there already agree.
+subject: Small-boat navigation
+year: 2027
+labels: unit=Lesson, outcome=Objective
+level 3: Coastal skipper
+pathway: coastal
+topic NAV: Navigation
+unit 1: Passage planning in tidal waters
+- Explain why a tidal stream changes a passage plan more than a headwind does.
+- Calculate speed over ground and passage time given boat speed and stream rate.
+- Choose a departure time that makes the stream fair for the longest part of a passage.

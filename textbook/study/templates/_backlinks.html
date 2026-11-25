@@ -1,0 +1,9 @@
+{% if links %}
+<ul>
+  {% for link in links %}
+  <li><a class="wikilink" href="/note/{{ link.stem|urlencode }}">{% if link.kind != 'concept' %}<span class="muted">{{ link.stem }}</span> · {% endif %}{{ link.title }}</a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">No other note links here.</p>
+{% endif %}

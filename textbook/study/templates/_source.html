@@ -1,0 +1,112 @@
+{# The Source panel. Beside a note (beside_note) the note already shows the
+   statement and key points, so the panel is the passages alone; in practice
+   it leads with the statement and key points, then the passages. #}
+{% if not beside_note %}
+<h3>{{ labels.outcome }} <span class="as-written">{{ outcome_id }}</span></h3>
+<p class="source-statement">{{ statement }}</p>
+
+<h3>Key points</h3>
+{% if key_points %}
+<div class="prose source-points">{{ key_points|safe }}</div>
+{% else %}
+<p class="muted">The note has no key points yet.</p>
+{% endif %}
+{% endif %}
+
+<h3>Passages</h3>
+{% if passages %}
+{% for passage in passages %}
+{% set citation = passage.ref ~ (' (' ~ passage.range ~ ')' if passage.range else '') %}
+<article class="source-passage{% if passage.problem %} unreadable{% endif %}">
+  <h4 class="ref">{{ passage.ref }}{% if passage.range %} <span class="source-range">({{ passage.range }})</span>{% endif %}</h4>
+  {% if passage.problem %}
+  <p class="muted">{{ passage.problem }}</p>
+  {% else %}
+  {% if passage.title %}<p class="source-title">{{ passage.title }}</p>{% endif %}
+  <div class="passage collapsed">{{ passage.text }}</div>
+  <div class="source-actions">
+    <button type="button" class="btn quiet" data-passage-toggle aria-expanded="false">Show all</button>
+    <button type="button" class="btn quiet" data-citation="{{ citation }}" title="Copy “{{ citation }}”">Copy citation</button>
+  </div>
+  {% endif %}
+</article>
+{% endfor %}
+{% else %}
+<p class="muted">This note records no source passages.</p>
+{% endif %}
+<style>
+  .source-statement { margin: 0 0 0.5rem; font: 0.95rem/1.5 var(--serif); }
+  .source-points { font-size: 0.9rem; }
+  .source-passage { margin: 0 0 1.1rem; }
+  .panel .source-passage h4.ref { margin: 0; font-weight: 400; }
+  .source-range { color: var(--ink-soft, var(--muted)); }
+  .source-title { margin: 0.2rem 0 0; font: 600 0.85rem/1.35 var(--sans); }
+  .panel .source-passage .passage { margin-bottom: 0.35rem; max-height: 24rem; overflow-y: auto; }
+  .panel .source-passage .passage.collapsed {
+    max-height: 6.4em; overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+  .panel .source-passage .passage.short { -webkit-mask-image: none; mask-image: none; }
+  .source-actions { display: flex; flex-wrap: wrap; gap: 0.25rem; font-size: 0.8rem; }
+  .source-actions [hidden] { display: none; }
+</style>
+<script>
+(function () {
+  "use strict";
+  /* A passage short enough to show whole needs no control to open it. A
+     panel not on screen measures nothing, so it keeps its control. */
+  document.querySelectorAll(".source-passage .passage.collapsed").forEach(function (box) {
+    var toggle = box.parentNode.querySelector("[data-passage-toggle]");
+    if (box.clientHeight > 0 && box.scrollHeight <= box.clientHeight + 1) {
+      box.classList.add("short");
+      if (toggle) toggle.hidden = true;
+    }
+  });
+  if (window.studySourceWired) return;
+  window.studySourceWired = true;
+
+  function say(button, words) {
+    var before = button.getAttribute("data-label") || button.textContent;
+    button.setAttribute("data-label", before);
+    button.textContent = words;
+    setTimeout(function () { button.textContent = before; }, 1500);
+  }
+  function fallbackCopy(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest) return;
+    var toggle = e.target.closest("[data-passage-toggle]");
+    if (toggle) {
+      var box = toggle.closest(".source-passage").querySelector(".passage");
+      var open = !box.classList.toggle("collapsed");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.textContent = open ? "Show less" : "Show all";
+      return;
+    }
+    var button = e.target.closest("[data-citation]");
+    if (!button) return;
+    var text = button.getAttribute("data-citation");
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(
+        function () { say(button, "Copied"); },
+        function () { say(button, fallbackCopy(text) ? "Copied" : "Could not copy"); }
+      );
+    } else {
+      say(button, fallbackCopy(text) ? "Copied" : "Could not copy");
+    }
+  });
+})();
+</script>

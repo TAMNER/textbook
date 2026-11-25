@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+{# Added to a phone's home screen, the app opens without the browser's bars. #}
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Study">
+<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<title>{% block title %}Study{% endblock %}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="/static/app.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/htmx/2.0.4/htmx.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+{% set _view = view|default('single') %}
+{% set _panel = self.panel()|trim %}
+{% set _left = self.left_pane()|trim %}
+<body data-theme="{{ theme|default('auto') }}" data-view="{{ _view }}">
+<a class="skip-link" href="#sheet">Skip to the page</a>
+
+<nav class="rail" aria-label="Main">
+  {% if levels %}
+  {% set _current_level = settings.level if settings else none %}
+  <div class="level-switch" role="group" aria-label="{{ labels.level if labels else 'Level' }}">
+    {% for number, title in levels %}
+    <form method="post" action="/level/{{ number }}">
+      <button type="submit" class="level{% if number == _current_level %} active{% endif %}"
+              title="{{ title }}"{% if number == _current_level %} aria-pressed="true"{% endif %}>{{ number }}</button>
+    </form>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <a class="rail-item" href="/"{% if nav == 'home' %} aria-current="page"{% endif %}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg>
+    <span>Home</span>
+  </a>
+  <a class="rail-item" href="/library"{% if nav == 'library' %} aria-current="page"{% endif %}
+     hx-get="/drawer?mode=library" hx-target="#drawer" hx-swap="innerHTML" data-drawer="library"
+     aria-controls="drawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h5.5a2 2 0 0 1 2 2V20a1.5 1.5 0 0 0-1.5-1.5H5zM19 4.5h-5.5a2 2 0 0 0-2 2V20a1.5 1.5 0 0 1 1.5-1.5H19z"/></svg>
+    <span>Library</span>
+  </a>
+  <a class="rail-item" href="/practice"{% if nav == 'practice' %} aria-current="page"{% endif %}
+     hx-get="/drawer?mode=practice" hx-target="#drawer" hx-swap="innerHTML" data-drawer="practice"
+     aria-controls="drawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="13" height="12" rx="1.5"/><path d="M7.5 4.5H19a1.5 1.5 0 0 1 1.5 1.5v10"/></svg>
+    <span>Practice</span>
+  </a>
+  <a class="rail-item" href="/grill"{% if nav == 'grill' %} aria-current="page"{% endif %} title="Explain an outcome aloud and be marked against the note">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>
+    <span>Grill</span>
+  </a>
+
+  <div class="rail-foot">
+    <button type="button" class="rail-item" data-switcher-open title="Go to a note (Ctrl+O)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/></svg>
+      <span>Go to</span>
+    </button>
+    <a class="rail-item" href="/settings"{% if nav == 'settings' %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      <span>Settings</span>
+    </a>
+  </div>
+</nav>
+
+<aside id="drawer" class="drawer" hidden aria-label="Curriculum"></aside>
+
+<div class="frame">
+  <header class="topbar">
+    <div class="topbar-left">{% block topbar_left %}{% endblock %}</div>
+    <div class="topbar-centre">{% block topbar_centre %}{% endblock %}</div>
+    <div class="topbar-right">
+      {% block topbar_right %}{% endblock %}
+      {% if request is defined and request %}
+      {% if _view == 'split' %}
+      {% set _u = request.url.remove_query_params('view') %}
+      <a class="btn quiet view-toggle" href="{{ _u.path }}{% if _u.query %}?{{ _u.query }}{% endif %}" title="Back to one column" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M9.5 4.5v15M14.5 4.5v15"/></svg>
+        <span>Split</span>
+      </a>
+      {% else %}
+      {% set _u = request.url.include_query_params(view='split') %}
+      <a class="btn quiet view-toggle" href="{{ _u.path }}?{{ _u.query }}" title="Split view: note, sheet and panel side by side" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M9.5 4.5v15M14.5 4.5v15"/></svg>
+        <span>Split</span>
+      </a>
+      {% endif %}
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="left-pane"{% if not _left %} data-empty{% endif %} aria-label="Note">{% block left_pane %}{% endblock %}</section>
+    {% if _view == 'split' %}<div class="divider" data-divider="left" role="separator" aria-orientation="vertical" tabindex="0"
+         aria-label="Resize the note column" title="Drag to resize; double-click to reset"></div>{% endif %}
+    <article class="sheet" id="sheet" tabindex="-1">{% block sheet %}{% endblock %}</article>
+    {% if _view == 'split' %}<div class="divider" data-divider="panel" role="separator" aria-orientation="vertical" tabindex="0"
+         aria-label="Resize the panel column" title="Drag to resize; double-click to reset"></div>{% endif %}
+    <aside class="panel"{% if not _panel %} data-empty{% endif %} aria-label="Panel">{% block panel %}{% endblock %}</aside>
+  </main>
+
+  <footer class="hintbar">
+    <span class="hint">{% block hint %}{% endblock %}</span>
+    <span class="hint-global"><span class="kbd">Ctrl</span> <span class="kbd">O</span> go to a note</span>
+  </footer>
+</div>
+
+<div id="switcher" class="switcher" hidden role="dialog" aria-modal="true" aria-label="Go to a note">
+  <div class="switcher-box">
+    <input id="switcher-input" class="switcher-input" type="search" name="q" autocomplete="off" spellcheck="false"
+           placeholder="Type part of an id, a title or an alias"
+           hx-get="/search" hx-trigger="input changed delay:150ms, search" hx-target="#switcher-results" hx-swap="innerHTML">
+    <div id="switcher-results" class="switcher-results"></div>
+  </div>
+</div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

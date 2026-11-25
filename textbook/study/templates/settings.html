@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Settings · Study{% endblock %}
+
+{% block topbar_left %}<span>Settings</span>{% endblock %}
+
+{% block sheet %}
+<style>
+  .settings-form { display: grid; gap: 1.25rem; max-width: 30rem; }
+  .settings-form .field { display: grid; gap: 0.35rem; }
+  .settings-form .help { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .settings-form input, .settings-form select { max-width: 14rem; }
+  .settings-form .actions { display: flex; gap: 0.6rem; align-items: center; }
+</style>
+
+<div class="sheet-head">
+  <h1>Settings</h1>
+</div>
+
+{% if error %}
+<p class="message error" role="alert">{{ error }} Nothing was saved.</p>
+{% elif saved %}
+<p class="message" role="status">Saved.</p>
+{% endif %}
+
+<form class="settings-form" method="post" action="/settings">
+  <div class="field">
+    <label for="exam_date">Exam date</label>
+    <input type="date" id="exam_date" name="exam_date" value="{{ values.exam_date }}">
+    <p class="help">Leave blank if it is not fixed yet; new cards then arrive at a steady rate.</p>
+  </div>
+
+  <div class="field">
+    <label for="level">{{ labels.level if labels else 'Level' }}</label>
+    <select id="level" name="level">
+      {% for number, title in levels or [] %}
+      <option value="{{ number }}"{% if values.level == number|string %} selected{% endif %}>{{ number }} · {{ title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="new_cards_done_days_before_exam">Finish new cards this many days before the exam</label>
+    <input type="number" id="new_cards_done_days_before_exam" name="new_cards_done_days_before_exam" min="0" step="1"
+           value="{{ values.new_cards_done_days_before_exam }}">
+    <p class="help">The days left after that are for revision only.</p>
+  </div>
+
+  <div class="field">
+    <label for="new_cards_from">New cards come from</label>
+    <select id="new_cards_from" name="new_cards_from">
+      {% for value, label in [('all', 'Every note'), ('reviewed', 'Only notes marked reviewed')] %}
+      <option value="{{ value }}"{% if values.new_cards_from == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <p class="help">Every note: practise first, and read a note when a card shows a gap. Reviewed only: read a note first, then meet its cards.</p>
+  </div>
+
+  <div class="field">
+    <label for="minutes_per_mark">Minutes per mark</label>
+    <input type="number" id="minutes_per_mark" name="minutes_per_mark" min="0.1" step="0.1"
+           value="{{ values.minutes_per_mark }}">
+    <p class="help">Sets the countdown on essay cards: marks × minutes.</p>
+  </div>
+
+  <div class="field">
+    <label for="seconds_per_card">Seconds per card</label>
+    <input type="number" id="seconds_per_card" name="seconds_per_card" min="1" max="3600" step="1"
+           value="{{ values.seconds_per_card }}">
+    <p class="help">The time an ordinary card should take, shown against the time it did. Essay cards keep their own countdown.</p>
+  </div>
+
+  <div class="field">
+    <label for="theme">Theme</label>
+    <select id="theme" name="theme">
+      {% for value, label in [('auto', 'Follow the system'), ('light', 'Light'), ('dark', 'Dark')] %}
+      <option value="{{ value }}"{% if values.theme == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="actions">
+    <button type="submit" class="btn primary">Save</button>
+    <a class="btn quiet" href="/">Back to Home</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,21 @@
+{# An essay card's front: the question, its marks, a text box and a countdown.
+   The countdown runs past zero and never stops the typing. Submitting shows
+  the model answer and offers the two ways to mark it (_essay_marked.html).
+  The countdown starts from the time left by the server's clock, so a reload
+  carries on where it was rather than starting the allowance again. #}
+<div id="card" class="card-face" data-card="{{ card.id }}">
+  <div class="essay-head">
+    <span class="marks">{{ card.marks }} mark{% if card.marks != 1 %}s{% endif %}</span>
+    <span class="countdown" data-countdown-seconds="{{ countdown_secs }}" title="Time left">–</span>
+  </div>
+  <div class="question">{{ question|safe }}</div>
+  <form method="post" action="/practice/session/{{ session.id }}/essay/submit{{ suffix }}"
+        hx-post="/practice/session/{{ session.id }}/essay/submit{{ suffix }}" hx-target="#card" hx-swap="outerHTML">
+    <label class="visually-hidden" for="essay-answer">Your answer</label>
+    <textarea id="essay-answer" class="essay-box" name="answer" spellcheck="true" autofocus></textarea>
+    <div class="reveal-row">
+      <button class="btn primary large" type="submit">Submit answer</button>
+    </div>
+  </form>
+  {% include "_practice_controls.html" %}
+</div>

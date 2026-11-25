@@ -1,0 +1,62 @@
+{
+  "doc_id": "loan-16-1-d8b31c52",
+  "unit": "L1-LOAN-01",
+  "source": "msu",
+  "adapter": "headings",
+  "text": "raw/msu/loan-16-1-d8b31c52.text.md",
+  "range_kind": "line",
+  "nodes": [
+    {
+      "id": "0001",
+      "title": "Comparing the Actuarial Rate, Annual Percentage Rate (APR), and Effective Interest Rate",
+      "summary": "Loan formulas and PV models have many similarities.",
+      "start": 1,
+      "end": 74,
+      "nodes": [
+        {
+          "id": "0002",
+          "title": "Introduction",
+          "summary": "Loan formulas and PV models have many similarities.",
+          "start": 3,
+          "end": 74,
+          "nodes": [
+            {
+              "id": "0003",
+              "title": "Table 16.1. Finding an effective interest rate compounded quarterly.",
+              "summary": "Table 16.1. Finding an effective interest rate compounded quarterly.",
+              "start": 27,
+              "end": 34,
+              "nodes": [],
+              "kind": "exhibit",
+              "asset": null
+            },
+            {
+              "id": "0004",
+              "title": "Table 16.2. Finding an effective interest rate compounded monthly.",
+              "summary": "Table 16.2. Finding an effective interest rate compounded monthly.",
+              "start": 44,
+              "end": 51,
+              "nodes": [],
+              "kind": "exhibit",
+              "asset": null
+            },
+            {
+              "id": "0005",
+              "title": "Table 16.3. Finding an effective interest rate compounded continuously.",
+              "summary": "Table 16.3. Finding an effective interest rate compounded continuously.",
+              "start": 67,
+              "end": 74,
+              "nodes": [],
+              "kind": "exhibit",
+              "asset": null
+            }
+          ],
+          "kind": "section",
+          "asset": null
+        }
+      ],
+      "kind": "section",
+      "asset": null
+    }
+  ]
+}

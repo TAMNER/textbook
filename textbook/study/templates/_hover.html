@@ -1,0 +1,6 @@
+<h4>{% if kind == 'outcome' or kind == 'unit' %}<span class="muted">{{ stem }}</span> · {% endif %}{{ title }}</h4>
+{% if section %}
+{{ section.html|safe }}
+{% else %}
+<p class="muted">Nothing here yet.</p>
+{% endif %}

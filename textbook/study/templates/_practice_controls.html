@@ -1,0 +1,16 @@
+{# Undo, suspend and flag: plain forms, so each works without script and
+   answers to its key. #}
+<div class="practice-controls">
+  {% if can_undo %}
+  <form method="post" action="/practice/session/{{ session.id }}/undo{{ suffix }}">
+    <button class="btn quiet" type="submit" data-key="z" title="Undo the last answer">Undo <span class="kbd">Z</span></button>
+  </form>
+  {% endif %}
+  <form method="post" action="/practice/session/{{ session.id }}/suspend{{ suffix }}">
+    <button class="btn quiet" type="submit" data-key="s" title="Stop showing this card">Suspend <span class="kbd">S</span></button>
+  </form>
+  <form method="post" action="/practice/session/{{ session.id }}/flag{{ suffix }}">
+    <button class="btn quiet" type="submit" data-key="f"{% if flagged %} aria-pressed="true"{% endif %}
+            title="{% if flagged %}Remove the flag{% else %}Flag this card to look at later{% endif %}">{% if flagged %}Flagged{% else %}Flag{% endif %} <span class="kbd">F</span></button>
+  </form>
+</div>

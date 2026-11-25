@@ -1,0 +1,11 @@
+# A tiny outline for a subject that is not the one this vault was built for.
+subject: Coastal navigation
+year: 2026
+labels: level=Course, topic=Section, unit=Lesson, outcome=Objective
+level 1: Day Skipper
+topic NAV: Navigation
+unit 1: Tides
+- work out the height of tide at a given time from a tide table
+- explain why springs and neaps differ
+unit 2: Position
+- fix a position from two compass bearings

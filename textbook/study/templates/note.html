@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% set _kind_label = labels.outcome if kind == 'outcome' else (labels.unit if kind == 'unit' else ('Filed answer' if kind == 'query' else 'Concept')) %}
+
+{% block title %}{{ stem }} · Study{% endblock %}
+
+{% block topbar_left %}
+<a href="/library">Library</a>
+{% for crumb in crumbs %}<span class="sep">/</span><a href="{{ crumb.href }}" title="{{ crumb.title }}">{{ crumb.id }}</a>{% endfor %}
+<span class="sep">/</span><span>{{ stem }}</span>
+{% endblock %}
+
+{% block topbar_right %}
+{% if kind == 'outcome' or kind == 'unit' or (kind == 'concept' and card_count) %}
+{% if card_count %}
+<a class="btn primary" href="/practice/{{ stem|urlencode }}" data-key="p">Practice {{ card_count }} card{{ '' if card_count == 1 else 's' }} <span class="kbd">P</span></a>
+{% else %}
+<span class="btn primary" aria-disabled="true">No cards to practise</span>
+{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block sheet %}
+<header class="sheet-head">
+  <p class="eyebrow">{{ _kind_label }} · <span class="as-written">{{ stem }}</span>{% if status %} <span class="pill {{ status }}">{{ status }}</span>{% endif %}</p>
+  {% if kind == 'outcome' %}
+  <h1 class="statement-title">{{ title }}</h1>
+  {% else %}
+  <h1>{{ title }}</h1>
+  {% endif %}
+</header>
+
+<nav class="note-nav" aria-label="Reading order">
+  {% if previous %}<a class="btn quiet" href="{{ previous.href }}" data-key="ArrowLeft" title="Previous (←)">← {{ previous.stem }}</a>{% endif %}
+  {% if up %}<a class="btn quiet" href="{{ up.href }}" title="Up">↑ {{ up.stem }}</a>{% endif %}
+  {% if next %}<a class="btn quiet" href="{{ next.href }}" data-key="ArrowRight" title="Next (→)">{{ next.stem }} →</a>{% endif %}
+  {% if obsidian %}<a class="btn quiet edit-link" href="{{ obsidian }}">Edit in Obsidian</a>{% endif %}
+</nav>
+
+<div class="prose" id="note-body">
+  {% if hub is not none %}
+  {% for section in sections %}
+  <section id="{{ section.slug }}">
+    {% if section.title %}<h2>{{ section.title }}</h2>{% endif %}
+    {{ section.html|safe }}
+  </section>
+  {% endfor %}
+  <section id="hub">
+    <h2>{{ labels.outcome }}s</h2>
+    {% if hub %}
+    <ul class="hub-list">
+      {% for item in hub %}
+      <li>
+        <a href="/note/{{ item.id|urlencode }}"><span class="id">{{ item.id }}</span> {{ item.title }}</a>
+        <span class="pill {{ item.status }}">{{ item.status }}</span>
+        {% if item.cards %}<span class="muted hub-count">{{ item.answered }} / {{ item.cards }} cards</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">The taxonomy lists none under this {{ labels.unit|lower }}.</p>
+    {% endif %}
+  </section>
+  {% elif sections %}
+  {% for section in sections %}
+  <section id="{{ section.slug }}">
+    {% if section.title %}<h2>{{ section.title }}</h2>{% endif %}
+    {{ section.html|safe }}
+  </section>
+  {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <p><strong>Nothing here yet.</strong></p>
+    <p>This {{ _kind_label|lower }} has no compiled note. It fills in once its sources are compiled.</p>
+  </div>
+  {% endif %}
+
+  {% if routed is not none %}
+  <section id="routed">
+    <h2>Routed through</h2>
+    {% if routed %}
+    <ul class="routed-list">
+      {% for item in routed %}
+      <li><a class="wikilink" href="/note/{{ item.stem|urlencode }}">{% if item.kind != 'concept' %}<span class="muted">{{ item.stem }}</span> · {% endif %}{{ item.title }}</a></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">None of the notes it was routed through exists now.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if cards %}
+  <section id="cards">
+    <h2>Cards</h2>
+    <ol class="note-cards">
+      {% for card in cards %}
+      <li class="note-card" id="card-{{ card.id }}">
+        <div class="note-card-head">
+          <span class="pill">{{ card.type }}</span>
+          {% if card.marks %}<span class="marks">{{ card.marks }} mark{{ '' if card.marks == 1 else 's' }}</span>{% endif %}
+          <span class="card-state {{ card.state }}"{% if card.due_at %} title="Due {{ card.due_at }}"{% endif %}>{{ card.state_label }}</span>
+          {% if card.answers %}<span class="card-record">{{ card.answers }} answer{{ '' if card.answers == 1 else 's' }} · {{ card.correct_share }}% correct</span>{% endif %}
+          {% if obsidian %}<a class="edit-link" href="{{ obsidian }}">Edit in Obsidian</a>{% endif %}
+        </div>
+        <div class="note-card-q">{{ card.front|safe }}</div>
+        {% if card.back %}<div class="note-card-a">{{ card.back|safe }}</div>{% endif %}
+        {% if card.rubric %}
+        <ul class="note-card-rubric">
+          {% for point in card.rubric %}
+          <li><span class="marks">{{ point.marks }}</span>{{ point.html|safe }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if obsidian %}
+  <section id="backlinks" class="backlinks">
+    <h2>Linked from</h2>
+    <div hx-get="/backlinks/{{ stem|urlencode }}" hx-trigger="load" hx-swap="innerHTML">
+      <p class="muted">Looking for notes that link here…</p>
+    </div>
+  </section>
+  {% endif %}
+</div>
+<div id="hover-card" class="hover-card prose" hidden role="tooltip"></div>
+{% endblock %}
+
+{% block panel %}
+{% set _minimap = sections|selectattr('title')|list %}
+{% if _minimap %}
+<h3>On this page</h3>
+<ul class="minimap">
+  {% for section in _minimap %}<li><a href="#{{ section.slug }}">{{ section.title }}</a></li>{% endfor %}
+  {% if routed is not none %}<li><a href="#routed">Routed through</a></li>{% endif %}
+  {% if cards %}<li><a href="#cards">Cards</a></li>{% endif %}
+</ul>
+{% endif %}
+<div data-tabs-scope>
+  <div class="tabs" role="tablist" data-tabs="note">
+    {% if kind == 'outcome' %}<button type="button" class="tab" role="tab" data-tab="source" aria-selected="true">Source</button>{% endif %}
+    <button type="button" class="tab" role="tab" data-tab="chat"{% if kind != 'outcome' %} aria-selected="true"{% endif %}>Chat</button>
+  </div>
+  {% if kind == 'outcome' %}
+  <div data-tab-panel="source">
+    <div id="source" hx-get="/source/{{ stem|urlencode }}?beside=note" hx-trigger="load" hx-swap="innerHTML">
+      <p class="muted">Loading the source…</p>
+    </div>
+  </div>
+  {% endif %}
+  <div data-tab-panel="chat"{% if kind == 'outcome' %} hidden{% endif %}>
+    {% set chat_query = 'note=' ~ stem|urlencode %}
+    {% include "_chat_tab.html" %}
+  </div>
+</div>
+{% endblock %}
+
+{% block hint %}{% if previous %}<span class="kbd">←</span> previous · {% endif %}{% if next %}<span class="kbd">→</span> next · {% endif %}{% if card_count %}<span class="kbd">P</span> practise{% endif %}{% endblock %}
+
+{% block scripts %}
+<style>
+  .note-nav { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: -0.75rem 0 1.5rem; }
+  .note-nav .edit-link { margin-left: auto; }
+  .statement-title { font: 1.35rem/1.45 var(--serif) !important; letter-spacing: 0 !important; }
+  .note-cards { list-style: none; padding: 0 !important; }
+  .note-card { margin: 0 0 1rem !important; padding: 0.85rem 1rem; border: 1px solid var(--rule); border-radius: var(--radius-sm, 6px); }
+  .note-card-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; font: 0.8rem/1.3 var(--sans); }
+  .note-card-head .edit-link { margin-left: auto; font-size: 0.75rem; }
+  .card-state { font-weight: 500; color: var(--muted); }
+  .card-state.due { color: var(--accent); }
+  .card-state.suspended { font-style: italic; }
+  .card-record { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .note-card-head .marks, .note-card-rubric .marks { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .note-card-q > :last-child, .note-card-a > :last-child { margin-bottom: 0; }
+  .note-card-a { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px dashed var(--rule); color: var(--ink-soft); }
+  .note-card-rubric { list-style: none; padding: 0 !important; margin: 0.6rem 0 0 !important; font-size: 0.92em; }
+  .note-card-rubric li { display: flex; gap: 0.6rem; }
+  .note-card-rubric li > :last-child { margin: 0; }
+  .note-card-rubric .marks { flex: none; width: 1.5em; text-align: right; }
+  .hub-list { list-style: none; padding: 0 !important; }
+  .hub-list li { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.35rem 0; border-bottom: 1px solid var(--rule); }
+  .hub-list a { flex: 1; min-width: 0; text-decoration: none; color: var(--ink); }
+  .hub-list .id { font: 0.75rem/1.2 var(--mono); color: var(--muted); margin-right: 0.35rem; }
+  .hub-count { font: 0.75rem/1.2 var(--sans); white-space: nowrap; }
+  .backlinks ul { padding-left: 1.2em; }
+  .hover-card {
+    position: absolute; z-index: 40; max-width: 26rem; max-height: 18rem; overflow: hidden;
+    padding: 0.75rem 0.9rem; border: 1px solid var(--rule); border-radius: var(--radius-sm, 6px);
+    background: var(--sheet); box-shadow: var(--shadow-lift); font-size: 0.9rem;
+  }
+  .hover-card h4 { margin: 0 0 0.4rem; font: 600 0.85rem/1.35 var(--sans); }
+</style>
+<script>
+(function () {
+  "use strict";
+  var card = document.getElementById("hover-card");
+  if (!card) return;
+  var timer = null, shownFor = null, cache = {};
+
+  function stemOf(a) {
+    var href = a.getAttribute("href") || "";
+    if (href.indexOf("/note/") !== 0) return null;
+    return href.slice(6).split("#")[0];
+  }
+  function place(a) {
+    var r = a.getBoundingClientRect();
+    card.style.left = Math.max(8, Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - card.offsetWidth - 8)) + "px";
+    card.style.top = (window.scrollY + r.bottom + 6) + "px";
+  }
+  function show(a, html) {
+    if (shownFor !== a) return;
+    card.innerHTML = html;
+    card.hidden = false;
+    place(a);
+    document.dispatchEvent(new CustomEvent("htmx:afterSwap", { detail: { target: card } }));
+  }
+  function hide() { clearTimeout(timer); shownFor = null; card.hidden = true; }
+
+  document.addEventListener("mouseover", function (e) {
+    var a = e.target.closest && e.target.closest("a.wikilink");
+    if (!a || a === shownFor) return;
+    var stem = stemOf(a);
+    if (!stem) return;
+    hide();
+    shownFor = a;
+    timer = setTimeout(function () {
+      if (cache[stem]) { show(a, cache[stem]); return; }
+      fetch("/hover/" + stem).then(function (r) { return r.ok ? r.text() : ""; }).then(function (html) {
+        if (!html) return;
+        cache[stem] = html;
+        show(a, html);
+      });
+    }, 350);
+  });
+  document.addEventListener("mouseout", function (e) {
+    var a = e.target.closest && e.target.closest("a.wikilink");
+    if (a && a === shownFor && !a.contains(e.relatedTarget)) hide();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
+
+  /* the minimap marks the section being read */
+  var links = document.querySelectorAll(".minimap a");
+  if (links.length && "IntersectionObserver" in window) {
+    var byId = {};
+    links.forEach(function (l) { byId[l.getAttribute("href").slice(1)] = l; });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (l) { l.classList.remove("active"); });
+        var l = byId[entry.target.id];
+        if (l) l.classList.add("active");
+      });
+    }, { rootMargin: "0px 0px -70% 0px" });
+    Object.keys(byId).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  }
+})();
+</script>
+{% endblock %}

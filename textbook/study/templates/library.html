@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_tree.html" import tree %}
+
+{% block title %}Library · Study{% endblock %}
+
+{% block topbar_left %}<span>Library</span>{% endblock %}
+
+{% block sheet %}
+<header class="sheet-head">
+  <p class="eyebrow">Library</p>
+  <h1>{{ rows.node.title if rows else 'Library' }}</h1>
+</header>
+{% if card_problems %}
+<div class="message error">
+  <p>The cards could not be compiled, so no card counts are shown:</p>
+  <ul>{% for problem in card_problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% if rows %}
+<p class="muted">Each {{ labels.topic|lower }} opens to its {{ labels.unit|lower }}s; a {{ labels.unit|lower }} opens to its {{ labels.outcome|lower }}s. Choose one to read it.</p>
+{{ tree(rows, 'library', none, true) }}
+{% else %}
+<div class="empty-state">
+  <p><strong>Nothing here yet.</strong></p>
+  <p>No curriculum is loaded for this {{ labels.level|lower }}.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block hint %}Choose a row to read its note{% endblock %}

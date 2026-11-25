@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Practice · {{ card.id }} · Study{% endblock %}
+
+{% block topbar_left %}
+<span class="crumbs"><a href="/practice">Practice</a><span class="sep">/</span><span class="crumb-title" title="{{ scope_title }}">{{ scope_title }}</span></span>
+{% endblock %}
+
+{% block topbar_centre %}
+{% set _from, _to = square_window|default((0, squares|length)) %}
+<div class="squares" aria-label="Cards in this session: {{ session.position + 1 }} of {{ squares|length }}">
+  {% for cls in squares[_from:_to] %}<span class="square{% if cls %} {{ cls }}{% endif %}"></span>{% endfor %}
+</div>
+<span class="session-count" title="Card {{ session.position + 1 }} of {{ squares|length }} in this session">{{ session.position + 1 }} / {{ squares|length }}</span>
+<span class="timer" data-timer-start="{{ started }}" title="Time in this session">0:00</span>
+{% endblock %}
+
+{% block topbar_right %}
+<a class="btn" href="/note/{{ note_stem }}">Read the note</a>
+{% endblock %}
+
+{% block left_pane %}
+{% if left %}
+<div class="prose practice-note"{% if left.open_at %} data-open-at="{{ left.open_at }}"{% endif %}>
+  <p class="eyebrow"><a href="/note/{{ left.stem }}">{{ left.stem }}</a></p>
+  <h1>{{ left.title }}</h1>
+  {% for section in left.sections %}
+  {% if section.title %}<h2 id="{{ section.slug }}">{{ section.title }}</h2>{% endif %}
+  {{ section.html|safe }}
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block sheet %}
+{% if card.type == "essay" and essay_marked %}
+{% include "_essay_marked.html" %}
+{% elif card.type == "essay" %}
+{% include "_essay.html" %}
+{% else %}
+{% include "_card.html" %}
+{% endif %}
+{% endblock %}
+
+{% block panel %}
+<div data-tabs-scope>
+  <div class="tabs" role="tablist" data-tabs="practice">
+    <button type="button" class="tab" role="tab" data-tab="source" aria-selected="true">Source</button>
+    <button type="button" class="tab" role="tab" data-tab="chat">Chat</button>
+  </div>
+  <div data-tab-panel="source">
+    {% include "_practice_source.html" %}
+  </div>
+  <div data-tab-panel="chat" hidden>
+    {% set chat_query = 'card=' ~ card.id|urlencode ~ '&revealed=' ~ ('1' if revealed else '0') %}
+    {% include "_chat_tab.html" %}
+  </div>
+</div>
+{% endblock %}
+
+{% block hint %}
+<span id="practice-hint">{% if card.type == "essay" and essay_marked %}{{ essay_hint }}{% elif card.type == "essay" %}{{ hint_essay }}{% elif revealed %}{{ hint_revealed }}{% else %}{{ hint_front }}{% if can_undo %} · Z undo{% endif %} · S suspend · F flag{% endif %}</span>
+{% endblock %}
+
+{% block scripts %}
+<style>
+  /* the top bar's title: cut with an ellipsis at the width there is, the whole text in its title */
+  .crumbs { display: flex; align-items: baseline; min-width: 0; }
+  .crumbs > a, .crumbs > .sep { flex: none; }
+  .crumb-title { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .practice-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 2rem auto 0; max-width: 34rem; }
+  .practice-controls form { margin: 0; }
+  .reveal-row { display: flex; justify-content: center; margin-top: 2rem; }
+  .practice-note .eyebrow { font: 0.75rem/1.2 var(--mono); color: var(--muted); margin: 0 0 0.5rem; }
+  .essay-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.75rem; }
+  .essay-box { width: 100%; min-height: 16rem; padding: 0.75rem; font: 1rem/1.6 var(--serif); color: var(--ink);
+               background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm, 6px); resize: vertical; box-sizing: border-box; }
+  .essay-typed { white-space: pre-wrap; font: 1rem/1.6 var(--serif); }
+  .essay-total { font: 600 1rem/1.2 var(--sans); text-align: right; font-variant-numeric: tabular-nums; }
+  .source-wait { color: var(--muted); font: 0.9rem/1.5 var(--sans); }
+</style>
+<script>
+  /* Split view: the note opens at its Key points. Only the left pane scrolls;
+     the page itself never moves. Run again once the maths is drawn, since
+     KaTeX changes the height of what sits above the section. */
+  (function () {
+    var placed = null; /* where openAt last left the pane; a different value means the owner scrolled */
+    function openAt() {
+      var note = document.querySelector(".left-pane [data-open-at]");
+      if (!note) return;
+      var pane = note.closest(".left-pane");
+      var target = document.getElementById(note.getAttribute("data-open-at"));
+      if (!pane || !target || pane.scrollHeight <= pane.clientHeight) return;
+      if (placed !== null && pane.scrollTop !== placed) return;
+      pane.scrollTop += target.getBoundingClientRect().top - pane.getBoundingClientRect().top - 16;
+      placed = pane.scrollTop;
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", openAt);
+    else openAt();
+    window.addEventListener("load", openAt);
+  })();
+
+  /* The running total under an essay's rubric: the sum of the ticked points. */
+  document.addEventListener("change", function (e) {
+    var box = e.target.closest && e.target.closest("[data-essay-rubric]");
+    if (!box) return;
+    var total = 0;
+    var ticks = box.querySelectorAll("input[type=checkbox]:checked");
+    for (var i = 0; i < ticks.length; i++) total += parseInt(ticks[i].getAttribute("data-marks"), 10) || 0;
+    var out = box.querySelector("[data-essay-sum]");
+    if (out) out.textContent = String(total);
+  });
+</script>
+{% endblock %}

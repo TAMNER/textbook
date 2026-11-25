@@ -1,0 +1,55 @@
+{
+  "labels": {
+    "level": "Level",
+    "outcome": "Objective",
+    "topic": "Topic",
+    "unit": "Lesson"
+  },
+  "levels": [
+    {
+      "number": 3,
+      "title": "Coastal skipper",
+      "year": 2027
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "L3-NAV-01a",
+      "statement": "Explain why a tidal stream changes a passage plan more than a headwind does.",
+      "unit": "L3-NAV-01"
+    },
+    {
+      "id": "L3-NAV-01b",
+      "statement": "Calculate speed over ground and passage time given boat speed and stream rate.",
+      "unit": "L3-NAV-01"
+    },
+    {
+      "id": "L3-NAV-01c",
+      "statement": "Choose a departure time that makes the stream fair for the longest part of a passage.",
+      "unit": "L3-NAV-01"
+    }
+  ],
+  "subject": "Small-boat navigation",
+  "topics": [
+    {
+      "code": "NAV",
+      "level": 3,
+      "title": "Navigation"
+    }
+  ],
+  "units": [
+    {
+      "id": "L3-NAV-01",
+      "level": 3,
+      "number": 1,
+      "outcomes": [
+        "L3-NAV-01a",
+        "L3-NAV-01b",
+        "L3-NAV-01c"
+      ],
+      "pathway": "coastal",
+      "title": "Passage planning in tidal waters",
+      "topic": "NAV"
+    }
+  ]
+}

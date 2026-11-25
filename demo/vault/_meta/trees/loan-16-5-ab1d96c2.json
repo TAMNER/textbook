@@ -1,0 +1,31 @@
+{
+  "doc_id": "loan-16-5-ab1d96c2",
+  "unit": "L1-LOAN-05",
+  "source": "msu",
+  "adapter": "headings",
+  "text": "raw/msu/loan-16-5-ab1d96c2.text.md",
+  "range_kind": "line",
+  "nodes": [
+    {
+      "id": "0001",
+      "title": "PVs of Special Loans",
+      "summary": "Loans and credit (one’s borrowing capacity) make possible a modern economy and successful firms.",
+      "start": 1,
+      "end": 155,
+      "nodes": [
+        {
+          "id": "0002",
+          "title": "Supplemental Materials",
+          "summary": "The refinancing problem described in this chapter can be more complicated.",
+          "start": 119,
+          "end": 155,
+          "nodes": [],
+          "kind": "section",
+          "asset": null
+        }
+      ],
+      "kind": "section",
+      "asset": null
+    }
+  ]
+}

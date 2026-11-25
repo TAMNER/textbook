@@ -1,0 +1,41 @@
+{
+  "doc_id": "loan-16-4-47cc8616",
+  "unit": "L1-LOAN-04",
+  "source": "msu",
+  "adapter": "headings",
+  "text": "raw/msu/loan-16-4-47cc8616.text.md",
+  "range_kind": "line",
+  "nodes": [
+    {
+      "id": "0001",
+      "title": "Creating an Amortization Table for Constant Payment Loans",
+      "summary": "The word “amortize” originally meant “to kill.” Thus when we amortize a loan, we kill or extinguish it by making regular payments—killing the loan if you will.",
+      "start": 1,
+      "end": 49,
+      "nodes": [
+        {
+          "id": "0002",
+          "title": "Table 16.8. Finding the Loan Principal Paid on the t th Payment",
+          "summary": "Table 16.8. Finding the Loan Principal Paid on the t th Payment",
+          "start": 13,
+          "end": 24,
+          "nodes": [],
+          "kind": "exhibit",
+          "asset": null
+        },
+        {
+          "id": "0003",
+          "title": "Table 16.9. Finding the Loan Interest Paid on the t th Payment",
+          "summary": "Table 16.9. Finding the Loan Interest Paid on the t th Payment",
+          "start": 36,
+          "end": 47,
+          "nodes": [],
+          "kind": "exhibit",
+          "asset": null
+        }
+      ],
+      "kind": "section",
+      "asset": null
+    }
+  ]
+}

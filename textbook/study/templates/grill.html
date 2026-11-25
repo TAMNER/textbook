@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Grill · {{ outcome.id }} · Study{% endblock %}
+
+{% block topbar_left %}
+<span class="crumbs"><a href="/grill">Grill</a><span class="sep">/</span><span>{{ outcome.id }}</span></span>
+{% endblock %}
+
+{% block topbar_centre %}
+{% if attempt %}<span class="timer" data-timer-start="{{ attempt.started.isoformat() }}" title="Time on this explanation; about {{ target }} is the aim">0:00</span>{% endif %}
+{% endblock %}
+
+{% block sheet %}
+{# Nothing from the note is on this page: the statement is the question, and
+   the key points arrive only with the marking. #}
+<div class="grill" id="grill">
+  <p class="eyebrow">Explain, without notes{% if attempt %}, in about {{ target }} · {% if counted < attempt.points|length %}your best {{ counted }} of {{ attempt.points|length }} key points count{% else %}{{ counted }} key point{{ '' if counted == 1 else 's' }} to reach{% endif %}{% endif %}</p>
+  <p class="grill-statement">{{ outcome.title }}</p>
+
+  {% if not attempt %}
+  <p class="message">This {{ labels.outcome|lower if labels else 'outcome' }}'s note has no key points yet, so there is nothing to mark an explanation against. <a href="/grill">Back to Grill</a></p>
+  {% else %}
+  <form class="grill-form" id="grill-form" hx-post="/grill/attempt/{{ attempt.id }}/mark" hx-target="#grill-result" hx-swap="innerHTML"
+        hx-disabled-elt="find button[type=submit]" hx-indicator="#grill-working">
+    <div class="grill-record">
+      <button type="button" class="btn large" data-record data-key="r">
+        <span class="dot" aria-hidden="true"></span><span data-record-label>Record</span> <span class="kbd">R</span>
+      </button>
+      <span class="grill-status muted" data-record-status role="status">Speak your explanation, or type it below.</span>
+    </div>
+    <label class="visually-hidden" for="grill-answer">Your explanation</label>
+    <textarea name="answer" id="grill-answer" rows="9" maxlength="{{ max_answer }}" required
+              placeholder="What you say appears here, and you can correct it before it is marked."></textarea>
+    <div class="grill-actions">
+      <button type="submit" class="btn primary large">Mark my explanation</button>
+      <span id="grill-working" class="grill-working htmx-indicator" role="status"><span class="chat-dots"><i></i><i></i><i></i></span> Marking against the note…</span>
+    </div>
+  </form>
+  <div id="grill-result" aria-live="polite"></div>
+  {% endif %}
+</div>
+
+<style>
+  .grill .eyebrow { font: 600 0.72rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.75rem; }
+  .grill-statement { font: 1.3rem/1.5 var(--serif); margin: 0 0 1.5rem; }
+  .grill .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .grill-record { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+  .grill-record .dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--bad); margin-right: 0.45rem; }
+  [data-record][aria-pressed="true"] .dot { animation: grill-pulse 1s infinite; border-radius: 2px; }
+  @keyframes grill-pulse { 50% { opacity: 0.3; } }
+  .grill textarea { width: 100%; box-sizing: border-box; padding: 0.75rem; font: 1rem/1.6 var(--serif); color: var(--ink);
+                    background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); resize: vertical; }
+  .grill-actions { display: flex; align-items: center; gap: 1rem; margin-top: 0.9rem; flex-wrap: wrap; }
+  .grill-working { display: none; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.875rem; }
+  .grill-working.htmx-request { display: inline-flex; }
+  .chat-dots { display: inline-flex; gap: 0.3rem; }
+  .chat-dots i { width: 0.42rem; height: 0.42rem; border-radius: 50%; background: var(--muted); animation: grill-dot 1.2s infinite ease-in-out; }
+  .chat-dots i:nth-child(2) { animation-delay: 0.15s; } .chat-dots i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes grill-dot { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+  .grill-marked { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  .grill-score { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; margin: 0 0 1.25rem; font: 600 1.1rem/1.3 var(--sans); }
+  .grill-score .tally { font: 0.85rem/1.3 var(--sans); color: var(--muted); font-weight: 400; }
+  .grill-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+  .grill-points li { padding: 0.75rem 0.9rem 0.8rem 1rem; border: 1px solid var(--rule); border-left-width: 4px; border-radius: var(--radius-sm); }
+  .grill-points li[data-verdict="hit"] { border-left-color: var(--good); }
+  .grill-points li[data-verdict="partial"] { border-left-color: var(--warn, #b7791f); }
+  .grill-points li[data-verdict="missed"] { border-left-color: var(--bad); }
+  .grill-points .verdict { font: 600 0.7rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .grill-points .point p { margin: 0.2rem 0 0; }
+  .grill-points blockquote { margin: 0.5rem 0 0; padding-left: 0.7rem; border-left: 2px solid var(--rule-strong); color: var(--ink-soft); font: 0.9rem/1.5 var(--serif); }
+  .grill-points .comment { margin: 0.45rem 0 0; font-size: 0.875rem; color: var(--ink-soft); }
+  .grill-follow { margin-top: 1.5rem; padding: 1rem 1.1rem 1.1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--rule); }
+  .grill-follow .question { font: 1.1rem/1.5 var(--serif); margin: 0.2rem 0 0.9rem; }
+  .grill-follow textarea { min-height: 5rem; }
+  .grill-exits { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  @media (prefers-reduced-motion: reduce) { .chat-dots i, [data-record] .dot { animation: none; } }
+</style>
+{% endblock %}
+
+{% block hint %}R to record and to stop · the note stays shut until your explanation is marked{% endblock %}
+
+{% block scripts %}
+<script>
+/* The recorder. One button starts and stops; the recording is posted to the
+   server, turned into text there, and added to whichever box the button
+   sits beside, where it can be corrected before it is marked. Without a
+   microphone, or on a page that is not served securely, the box still takes
+   typing and the button says why it cannot record. */
+(function () {
+  var recorder = null, chunks = [], active = null;
+
+  function parts(button) {
+    var form = button.closest("form");
+    return { form: form, box: form.querySelector("textarea"), status: form.querySelector("[data-record-status]"),
+             label: button.querySelector("[data-record-label]") };
+  }
+
+  function say(button, words) { var s = parts(button).status; if (s) s.textContent = words; }
+
+  function stop() { if (recorder && recorder.state !== "inactive") recorder.stop(); }
+
+  function send(button, blob) {
+    var p = parts(button);
+    say(button, "Turning your words into text…");
+    var data = new FormData();
+    data.append("audio", blob, "explanation.webm");
+    fetch("/grill/transcribe", { method: "POST", body: data }).then(function (r) {
+      if (!r.ok) throw new Error("refused");
+      return r.json();
+    }).then(function (result) {
+      if (result.error) { say(button, result.error); return; }
+      p.box.value = (p.box.value.trim() ? p.box.value.trim() + " " : "") + result.text;
+      say(button, "Check the words, then mark it. Record again to add more.");
+      p.box.focus();
+    }).catch(function () { say(button, "The recording could not be sent. Try again, or type."); });
+  }
+
+  function start(button) {
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      say(button, window.isSecureContext ? "This browser cannot record. Type your explanation instead."
+                                         : "Recording needs the https address of this app. Type your explanation instead.");
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      chunks = [];
+      recorder = new MediaRecorder(stream);
+      active = button;
+      recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      recorder.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        button.setAttribute("aria-pressed", "false");
+        parts(button).label.textContent = "Record";
+        active = null;
+        var blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+        if (blob.size) send(button, blob); else say(button, "Nothing was recorded. Try again.");
+      };
+      recorder.start();
+      button.setAttribute("aria-pressed", "true");
+      parts(button).label.textContent = "Stop";
+      say(button, "Recording. Press again when you have finished.");
+    }).catch(function () { say(button, "The microphone is not available. Allow it for this page, or type."); });
+  }
+
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest && event.target.closest("[data-record]");
+    if (!button) return;
+    if (active) { stop(); return; }
+    start(button);
+  });
+
+  /* A marking in the page is a new place to look: bring it into view. */
+  document.body.addEventListener("htmx:afterSwap", function (event) {
+    var target = event.detail && event.detail.target;
+    if (!target || target.id !== "grill-result") return;
+    if (active) stop();
+    var marked = target.querySelector(".grill-marked, .message");
+    if (marked) marked.scrollIntoView({ block: "start", behavior: "smooth" });
+    if (target.querySelector(".grill-marked")) {
+      var first = document.querySelector("#grill-form button[type=submit]");
+      if (first) first.closest(".grill-actions").hidden = true;
+      var rec = document.querySelector("#grill-form .grill-record");
+      if (rec) rec.hidden = true;
+      var box = document.getElementById("grill-answer");
+      if (box) box.readOnly = true;
+    }
+  });
+})();
+</script>
+{% endblock %}

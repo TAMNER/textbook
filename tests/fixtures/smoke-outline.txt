@@ -1,0 +1,12 @@
+# Smoke outline. An invented learning module with invented statements,
+# written in the implementer's own words. Nothing here is curriculum text.
+year: 2027
+level: III
+pathway: portfolio-management
+topic SM: Smoke Topic
+module 1: Allocating a Made-Up Portfolio
+The candidate should be able to:
+a. describe how an invented investor splits savings between a rainy-day jar and a growth jar
+b. explain why the size of the rainy-day jar depends on how soon the money is needed
+c. contrast a rule that rebalances on a calendar with one that rebalances on a threshold
+d. calculate the weight of each jar after one jar has grown and the other has not

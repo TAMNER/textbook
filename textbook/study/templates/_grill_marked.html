@@ -1,0 +1,46 @@
+{# The marking of one explanation: each key point with its verdict, the words
+   that earned it and what was missing; then the follow-up question, until it
+   has been answered; then the ways on. With `message` and no verdicts it is
+   only the reason nothing was marked. #}
+{% if message %}<p class="message error" role="alert">{{ message }}</p>{% endif %}
+{% if rows %}
+<section class="grill-marked">
+  <p class="grill-score">
+    <span>{{ 'Passed' if passed else 'Not there yet' }} · {{ percent }}%{% if counted < total %} of your best {{ counted }}{% endif %}</span>
+    <span class="tally">{{ counts.hit }} hit · {{ counts.partial }} partial · {{ counts.missed }} missed · back in {{ back_days }} day{{ '' if back_days == 1 else 's' }}</span>
+  </p>
+  <ol class="grill-points">
+    {% for row in rows %}
+    <li data-verdict="{{ row.verdict }}">
+      <span class="verdict">{{ row.verdict }}</span>
+      <div class="point">{{ row.point_html|safe }}</div>
+      {% if row.evidence %}<blockquote>{{ row.evidence }}</blockquote>{% endif %}
+      {% if row.comment %}<p class="comment">{{ row.comment }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+
+  {% if ask %}
+  <form class="grill-follow" hx-post="/grill/attempt/{{ attempt.id }}/followup" hx-target="#grill-result" hx-swap="innerHTML"
+        hx-disabled-elt="find button[type=submit]" hx-indicator="find .grill-working">
+    <span class="verdict eyebrow">One follow-up</span>
+    <p class="question">{{ ask }}</p>
+    <div class="grill-record">
+      <button type="button" class="btn" data-record><span class="dot" aria-hidden="true"></span><span data-record-label>Record</span></button>
+      <span class="grill-status muted" data-record-status role="status">Two sentences is enough.</span>
+    </div>
+    <textarea name="answer" rows="3" maxlength="{{ max_answer }}" required aria-label="Your answer to the follow-up"></textarea>
+    <div class="grill-actions">
+      <button type="submit" class="btn primary">Answer</button>
+      <span class="grill-working htmx-indicator" role="status"><span class="chat-dots"><i></i><i></i><i></i></span> Marking…</span>
+    </div>
+  </form>
+  {% endif %}
+
+  <div class="grill-exits">
+    <a class="btn{% if not ask %} primary{% endif %}" href="/grill">Next</a>
+    {% if gaps %}<a class="btn" href="/note/{{ attempt.outcome }}#key-points">Read the key points in the note</a>{% endif %}
+    <a class="btn quiet" href="/practice/{{ attempt.outcome }}">Practise its cards</a>
+  </div>
+</section>
+{% endif %}

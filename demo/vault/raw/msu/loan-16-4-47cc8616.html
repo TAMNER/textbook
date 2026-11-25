@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Creating an Amortization Table for Constant Payment Loans</title></head>
+<body>
+<h1>Creating an Amortization Table for Constant Payment Loans</h1>
+<p>The word “amortize” originally meant “to kill.” Thus when we amortize a loan, we kill or extinguish it by making regular payments—killing the loan if you will. One feature of the constant payment loan is that, while the loan payment is constant, the amount of the payment devoted to paying off the loan—the principal portion of the payment—and the amount of the payment devoted to paying the interest on the loan are constantly changing. As the loan principal is reduced or killed off, the amount of the payment devoted to interest charges is reduced and the amount of the payment devoted to reducing the loan is increased. Lending institutions, when asked, will provide amortization tables that detail the amount of interest and principal paid on each payment during the life of the loan. Fortunately, Excel provides us the tools needed to create our own amortization tables.</p>
+<p>Finding principal portion of the <em>t</em><sup>th</sup> loan payment using Excel. The Excel PPMT function can be used to find the principal portion of the <em>t</em><sup>th</sup> loan payment. The function is expressed as:</p>
+<p class="ql-center-displayed-equation" style="line-height: 18px;"><span class="ql-right-eqno"> (16.16) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">PPMT(rate,per,nper,PV,,0)</annotation></semantics></math></p>
+<p>To illustrate the PPMT function, consider at $25,000 loan to be repaid in monthly installments for four years. The APR for the loan is 5%. We want to know what portion of the 5<sup>th</sup> payment (period) will be applied to the loan’s principal. The Excel solution is represented in Table 16.8.</p>
+<table class="grid" style="border-collapse: collapse;"><caption>Table 16.8. Finding the Loan Principal Paid on the t th Payment</caption>
+<tbody>
+<tr style="height: 14px;">
+<td style="width: 27.0625px; height: 14px;"><strong>B8</strong></td>
+<td colspan="2" style="width: 263.063px; height: 14px; text-align: right;"><strong><em>Function</em>:</strong></td>
+<td style="width: 279.063px; height: 14px; text-align: left;">=PPMT(B3/B4,B6,B4*B5,B7,,0)</td>
+</tr>
+<tr class="shaded" style="height: 14px;">
+<td class="shaded" style="width: 27.0625px; height: 14px;"></td>
+<td style="width: 150.063px; text-align: center; height: 14px;">A</td>
+<td style="width: 99.0625px; text-align: center; height: 14px;"><strong>B</strong></td>
+<td style="width: 279.063px; text-align: center; height: 14px;">C</td>
+</tr>
+<tr style="height: 12px;">
+<td class="shaded" style="width: 27.0625px; height: 12px;">1</td>
+<td colspan="3" style="height: 12px; width: 556.063px;">Finding the loan principal paid on the t<sup>th</sup> payment</td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 27.0625px; height: 14px;">2</td>
+<td colspan="3" style="width: 556.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 16px;">
+<td class="shaded" style="width: 27.0625px; height: 16px;">3</td>
+<td style="width: 150.063px; height: 16px;">rate</td>
+<td style="width: 99.0625px; height: 16px; text-align: right;">0.05</td>
+<td style="width: 279.063px; height: 16px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 27.0625px; height: 14px;">4</td>
+<td style="width: 150.063px; height: 14px;">m</td>
+<td style="width: 99.0625px; height: 14px; text-align: right;">12</td>
+<td style="width: 279.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 27.0625px; height: 14px;">5</td>
+<td style="width: 150.063px; height: 14px;">n</td>
+<td style="width: 99.0625px; height: 14px; text-align: right;">4</td>
+<td style="width: 279.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 27.0625px; height: 14px;">6</td>
+<td style="width: 150.063px; height: 14px;">period</td>
+<td style="width: 99.0625px; text-align: right; height: 14px;">5</td>
+<td style="width: 279.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 27.0625px; height: 14px;">7</td>
+<td style="width: 150.063px; height: 14px;">PV</td>
+<td style="width: 99.0625px; text-align: right; height: 14px;">$25,000</td>
+<td style="width: 279.063px; height: 14px;"></td>
+</tr>
+<tr>
+<td class="shaded" style="width: 27.0625px;"><strong>8</strong></td>
+<td style="width: 150.063px;">Principal paid</td>
+<td style="width: 99.0625px; text-align: right;">($479.47)</td>
+<td style="width: 279.063px;">“=PPMT(rate/m,period,m*n,PV,,0)</td>
+</tr>
+</tbody>
+</table>
+<p>It turns out that $479.47 of the 5<sup>th</sup> payment is applied to the outstanding loan principal. In addition, students may verify that the principal portion of the 25<sup>th</sup> payment is $521.05. This is because the outstanding principal on which interest is charged decreases over the life of the loan. As interest decreases, more of the loan payment can be applied to the outstanding loan principal.</p>
+<p>Finding interest payment IP(t) on the <em>t</em><sup>th</sup> loan payment using Excel. The Excel IPMT function can be used to find the interest portion of a loan payment in the <em>t<sup>th</sup></em> period and is expressed as:</p>
+<p class="ql-center-displayed-equation" style="line-height: 18px;"><span class="ql-right-eqno"> (16.17) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">IPMT(rate,per,nper,PV,,0)</annotation></semantics></math></p>
+<p>To illustrate the IPMT function, we return to the earlier example: a loan amount of $25,000, a term of 48 monthly payments, at 5% APR, and a desire to find the interest paid on the 5th loan payment. We illustrate the Excel solution for finding interest paid on the <em>t</em><sup>th</sup> period. The solution is entered in cell B8 as $54.68. Table 16.9 describes the solution in more detail.</p>
+<table class="grid" style="border-collapse: collapse;"><caption>Table 16.9. Finding the Loan Interest Paid on the t th Payment</caption>
+<tbody>
+<tr style="height: 14px;">
+<td style="width: 27.0625px; height: 14px;"><strong>B8</strong></td>
+<td colspan="2" style="width: 263.063px; height: 14px; text-align: right;"><strong><em>Function</em>:</strong></td>
+<td style="width: 279.063px; height: 14px; text-align: left;">=IPMT(B3/B4,B6,B4*B5,B7,,0)</td>
+</tr>
+<tr class="shaded" style="height: 14px;">
+<td class="shaded" style="width: 27.0625px; height: 14px;"></td>
+<td style="width: 150.063px; text-align: center; height: 14px;">A</td>
+<td style="width: 99.0625px; text-align: center; height: 14px;"><strong>B</strong></td>
+<td style="width: 279.063px; text-align: center; height: 14px;">C</td>
+</tr>
+<tr style="height: 12px;">
+<td class="shaded" style="width: 27.0625px; height: 12px;">1</td>
+<td colspan="3" style="height: 12px; width: 556.063px;">Finding the loan interest paid on the t<sup>th</sup> payment</td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 27.0625px; height: 14px;">2</td>
+<td colspan="3" style="width: 556.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 16px;">
+<td class="shaded" style="width: 27.0625px; height: 16px;">3</td>
+<td style="width: 150.063px; height: 16px;">rate</td>
+<td style="width: 99.0625px; height: 16px; text-align: right;">0.05</td>
+<td style="width: 279.063px; height: 16px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 27.0625px; height: 14px;">4</td>
+<td style="width: 150.063px; height: 14px;">m</td>
+<td style="width: 99.0625px; height: 14px; text-align: right;">12</td>
+<td style="width: 279.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 27.0625px; height: 14px;">5</td>
+<td style="width: 150.063px; height: 14px;">n</td>
+<td style="width: 99.0625px; height: 14px; text-align: right;">4</td>
+<td style="width: 279.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 27.0625px; height: 14px;">6</td>
+<td style="width: 150.063px; height: 14px;">period</td>
+<td style="width: 99.0625px; text-align: right; height: 14px;">5</td>
+<td style="width: 279.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 27.0625px; height: 14px;">7</td>
+<td style="width: 150.063px; height: 14px;">PV</td>
+<td style="width: 99.0625px; text-align: right; height: 14px;">$25,000</td>
+<td style="width: 279.063px; height: 14px;"></td>
+</tr>
+<tr>
+<td class="shaded" style="width: 27.0625px;"><strong>8</strong></td>
+<td style="width: 150.063px;">Interest paid</td>
+<td style="width: 99.0625px; text-align: right;">($96.26)</td>
+<td style="width: 279.063px;">“=IPMT(rate/m,period,m*n,PV,,0)</td>
+</tr>
+</tbody>
+</table>
+<p>Together, the interest payment of $96.26 and the principal payment of $479.47 equals the constant loan payment of $575.73.</p>
+</body></html>

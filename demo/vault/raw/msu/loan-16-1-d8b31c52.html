@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Comparing the Actuarial Rate, Annual Percentage Rate (APR), and Effective Interest Rate</title></head>
+<body>
+<h1>Comparing the Actuarial Rate, Annual Percentage Rate (APR), and Effective Interest Rate</h1>
+<h2>Introduction</h2>
+<p>Loan formulas and PV models have many similarities. Interest rates on loans are like opportunity costs, the loan amount is like an investment, and loan payments are like an investment’s cash flow. These and other similarities between PV models and loan formulas allow us to use PV tools to analyze different types of loans. The next section focuses on alternative interest rate definitions. This chapter will also identify the relationship between the term of a loan and the size of the loan payment. Finally, this chapter finds break-even points when refinancing loans and effective interest rates for a variety of disguised interest rate loans.</p>
+<p>Loans charge interest rates of which there are at least three kinds that are closely related to each other. These rates and their commonly used synonyms are listed below. The interest rate name used in this chapter is italicized. They are: (1) actuarial rate, compound rate, true rate, or periodic rate; (2) Annual Percentage Rate (APR), annual rate, or nominal rate; and (3) effective interest rate or effective annual rate.</p>
+<p><em>Actuarial Rate.</em> In financial transactions, interest may be computed and charged more than once a year. For example, interest on savings deposits is usually calculated on a daily basis while many corporate bonds pay interest on a semiannual basis. The interest rate used in computations for periods of less than one year is called an actuarial interest rate. The actuarial rate is defined as the interest rate per compounding period or the interest rate per period of conversions. It is the actuarial rate used to charge interest on the principal sum during each successive conversion period. For example, consider a 1% actuarial rate charged monthly on $1,000. In this case, in the first month of the loan, 1% of $1,000 or $10 of interest is charged. In the second month, interest is charged on $1,010 equal to $10.10, etc.</p>
+<p><em>Annual Percentage Rate (APR).</em> Let <em>r<sup>f</sup></em> represent the APR. Let <em>m</em> stand for the number of times during the year the interest is calculated or charged. Thus, <em>m</em> equals the number of compounding periods per year. The ratio of <em>r<sup>f</sup> </em>/ <em>m</em> is the actuarial rate, the compound rate, the true rate, or the periodic rate.</p>
+<p>We find the APR from actuarial rates by expressing the actuarial rate on an annual basis. To convert the actuarial rate to an APR, we multiply the actuarial rate by <em>m</em>. In the previous example, we multiply the actuarial rate of 1% per month by 12 to yield an APR of 12%. When the compound period or conversion period is one year in length, then the actuarial rate and the APR are equal.</p>
+<p>Consider two savings institutions, both offering the same APR. The only difference is that institution <em>A</em> offers monthly compounding of interest, while institution <em>B</em> offers annual compounding. Which one should the saver prefer? Obviously, monthly compounding is preferred because the saver earns interest on the interest earned during the same year. With institution <em>B</em>, interest is earned during the year only on the principal saved and on interest earned in previous years.</p>
+<p><em>Effective interest rates.</em> Effective interest rates are the actual interest charged measured on an annual basis. When APRs have different numbers of compound periods per year, the different actuarial rates should be converted to their effective interest rates for comparison. The effective rate is obtained by compounding the actuarial rate for a period of one year. As the number of compounding periods per year increases, the difference between the APR and the effective rate increases.</p>
+<p><em>Relationship between interest rates.</em> The relationships between an actuarial rate, an APR, and an effective rate can be easily summarized. Let <em>m</em> be the number of compounding periods per year, let <em>r<sup>f</sup></em> be the APR, let <em>r<sup>f</sup>/m</em> be the actuarial rate, and let <em>re</em> be the effective rate. The relationship between the effective rate <em>r<sup>e</sup></em>, the APR rate <em>r<sup>f</sup></em>, and the actuarial rate <em>r<sup>f</sup>/m</em> can be expressed as:</p>
+<p class="ql-center-displayed-equation" style="line-height: 40px;"><span class="ql-right-eqno"> (16.1) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">r^e = \Big[ \Big(1+\dfrac{r^f}{m}\big)^m-1\Big ]</annotation></semantics></math></p>
+<p>Note that when <em>m </em>= 1, the effective interest rate, the APR rate, and the actuarial rate are equal. However, when <em>m</em> is not 1, the rates are no longer equal. For example, suppose we wish to find the <em>re</em> assuming r<sup><em>f</em></sup> were compounded quarterly. To solve this problem let <em>m </em>= 4, and <em>r<sup>f</sup> </em>= 12. Substituting .12 for r<sup><em>f</em></sup> and 4 for <em>m</em> in equation (16.1), we obtain the results described in Table 16.1 using Microsoft Excel. In cell B3 we enter the function <em>f<sub>x</sub></em> = ((1 + (B1 / B2))^B2) – 1 which returns 12.55%.</p>
+<table class="grid" style="border-collapse: collapse; height: 117px; width: 449px;"><caption>Table 16.1. Finding an effective interest rate compounded quarterly.</caption>
+<tbody>
+<tr style="height: 14px;">
+<td style="width: 32.0625px; height: 14px;"><strong>B4</strong></td>
+<td colspan="2" style="width: 327.063px; height: 14px; text-align: right;"><strong><em>Function</em>:</strong></td>
+<td style="width: 186.063px; height: 14px; text-align: left;">=(1+B2/B3)^B3 -1</td>
+</tr>
+<tr class="shaded" style="height: 14px;">
+<td class="shaded" style="width: 32.0625px; height: 14px;"></td>
+<td style="width: 190.063px; text-align: center; height: 14px;">A</td>
+<td style="width: 123.063px; text-align: center; height: 14px;"><strong>B</strong></td>
+<td style="width: 186.063px; text-align: center; height: 14px;">C</td>
+</tr>
+<tr style="height: 12px;">
+<td class="shaded" style="width: 32.0625px; height: 12px;">1</td>
+<td colspan="3" style="height: 12px; width: 527.063px;">Finding an effective interest rate</td>
+</tr>
+<tr style="height: 16px;">
+<td class="shaded" style="width: 32.0625px; height: 16px;">2</td>
+<td style="width: 190.063px; height: 16px;">APR</td>
+<td style="width: 123.063px; height: 16px; text-align: right;">0.12</td>
+<td style="width: 186.063px; height: 16px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 32.0625px; height: 14px;">3</td>
+<td style="width: 190.063px; height: 14px;">m</td>
+<td style="width: 123.063px; height: 14px; text-align: right;">4</td>
+<td style="width: 186.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 32.0625px; height: 14px;"><strong>4</strong></td>
+<td style="width: 190.063px; height: 14px;">effective rate</td>
+<td style="width: 123.063px; height: 14px; text-align: right;">12.55%</td>
+<td style="width: 186.063px; height: 14px;">“=(1 + APR/m)^m – 1</td>
+</tr>
+</tbody>
+</table>
+<p>If <em>m</em> is increased to 12, or monthly compounding periods, the effective rate is found as before. Let <em>m</em> = 12, and <em>r<sup>f</sup></em> = 12 in equation (16.1). Then</p>
+<p class="ql-center-displayed-equation" style="line-height: 37px;"><span class="ql-right-eqno"> (16.2) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">\Big[\Big(1 + \dfrac {.12}{12}\Big)^{12}-1\Big]</annotation></semantics></math></p>
+<p>To solve this equation in Excel, we change cell B3 to 12 and find the effective interest rate to equal 12.68% as shown in Table 16.2.</p>
+<table class="grid" style="border-collapse: collapse;"><caption>Table 16.2. Finding an effective interest rate compounded monthly.</caption>
+<tbody>
+<tr style="height: 14px;">
+<td style="width: 32.0625px; height: 14px;"><strong>B4</strong></td>
+<td colspan="2" style="width: 327.063px; height: 14px; text-align: right;"><strong><em>Function</em>:</strong></td>
+<td style="width: 186.063px; height: 14px; text-align: left;">=(1+B2/B3)^B3 -1</td>
+</tr>
+<tr class="shaded" style="height: 14px;">
+<td class="shaded" style="width: 32.0625px; height: 14px;"></td>
+<td style="width: 190.063px; text-align: center; height: 14px;">A</td>
+<td style="width: 123.063px; text-align: center; height: 14px;"><strong>B</strong></td>
+<td style="width: 186.063px; text-align: center; height: 14px;">C</td>
+</tr>
+<tr style="height: 12px;">
+<td class="shaded" style="width: 32.0625px; height: 12px;">1</td>
+<td colspan="3" style="height: 12px; width: 527.063px;">Finding an effective interest rate</td>
+</tr>
+<tr style="height: 16px;">
+<td class="shaded" style="width: 32.0625px; height: 16px;">2</td>
+<td style="width: 190.063px; height: 16px;">APR</td>
+<td style="width: 123.063px; height: 16px; text-align: right;">0.12</td>
+<td style="width: 186.063px; height: 16px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 32.0625px; height: 14px;">3</td>
+<td style="width: 190.063px; height: 14px;">m</td>
+<td style="width: 123.063px; height: 14px; text-align: right;">12</td>
+<td style="width: 186.063px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 32.0625px; height: 14px;"><strong>4</strong></td>
+<td style="width: 190.063px; height: 14px;">effective rate</td>
+<td style="width: 123.063px; height: 14px; text-align: right;">12.68%</td>
+<td style="width: 186.063px; height: 14px;">“=(1 + APR/m)^m – 1</td>
+</tr>
+</tbody>
+</table>
+<p>A special compounding formula is obtained by allowing the number of periods compounded to be very large. This idea is expressed as:</p>
+<p class="ql-center-displayed-equation" style="line-height: 45px;"><span class="ql-right-eqno"> (16.3) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">\lim_{m\to\infty} \left(1 + \dfrac {r^f}{m}\right)^m</annotation></semantics></math></p>
+<p>which means that as <em>m</em> approaches infinity the effective rate <em>re</em> equals:</p>
+<p class="ql-center-displayed-equation" style="line-height: 45px;"><span class="ql-right-eqno"> (16.4) </span><span class="ql-left-eqno">   </span><math display="block"><semantics><annotation encoding="application/x-tex">r^e = \lim_{m\to\infty} \left(1 + \dfrac {r^f}{m}\right)^m -1 = e^{r^f} -1</annotation></semantics></math></p>
+<p>To solve this problem using Excel, we use the EXP function. In Excel, Euler’s number “e” is found as the function EXP(1) and 12% compounded continuously can be calculated as <em>f<sub>x</sub></em> = EXP(.12) – 1 = 12.75. Using the previous cell designation, to find the value of continuously compounding of 12% we would enter the formula in B4 as: <em>f<sub>x</sub></em> = EXP(B2) – 1 = 12.75.</p>
+<table class="grid" style="border-collapse: collapse; width: 531px;"><caption>Table 16.3. Finding an effective interest rate compounded continuously.</caption>
+<tbody>
+<tr style="height: 14px;">
+<td style="width: 32px; height: 14px;"><strong>B4</strong></td>
+<td colspan="2" style="width: 313px; height: 14px; text-align: right;"><strong><em>Function</em>:</strong></td>
+<td style="width: 186px; height: 14px; text-align: left;">=EXP(B2) – 1</td>
+</tr>
+<tr class="shaded" style="height: 14px;">
+<td class="shaded" style="width: 32px; height: 14px;"></td>
+<td style="width: 190px; text-align: center; height: 14px;">A</td>
+<td style="width: 123px; text-align: center; height: 14px;"><strong>B</strong></td>
+<td style="width: 186px; text-align: center; height: 14px;">C</td>
+</tr>
+<tr style="height: 12px;">
+<td class="shaded" style="width: 32px; height: 12px;">1</td>
+<td colspan="3" style="height: 12px; width: 499px;">Finding an effective interest rate</td>
+</tr>
+<tr style="height: 16px;">
+<td class="shaded" style="width: 32px; height: 16px;">2</td>
+<td style="width: 190px; height: 16px;">APR</td>
+<td style="width: 123px; height: 16px; text-align: right;">0.12</td>
+<td style="width: 186px; height: 16px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 32px; height: 14px;">3</td>
+<td style="width: 190px; height: 14px;">m</td>
+<td style="width: 123px; height: 14px; text-align: right;">Infinite</td>
+<td style="width: 186px; height: 14px;"></td>
+</tr>
+<tr style="height: 14px;">
+<td class="shaded" style="width: 32px; height: 14px;"><strong>4</strong></td>
+<td style="width: 190px; height: 14px;">effective rate</td>
+<td style="width: 123px; height: 14px; text-align: right;">12.75%</td>
+<td style="width: 186px; height: 14px;">“=EXP(APR) – 1</td>
+</tr>
+</tbody>
+</table>
+</body></html>
