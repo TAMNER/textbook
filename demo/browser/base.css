@@ -1,0 +1,159 @@
+/* Showroom base styles. Hand-written. Uses only variables from tokens.css.
+   For a single-file page, paste tokens.css and this file into one <style> block. */
+
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-family-text);
+  font-weight: var(--font-weight-text);
+  font-size: var(--font-size-text);
+  line-height: var(--font-leading-text);
+}
+
+.page {
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Headings: light, narrow, sentence case, tight. */
+h1, h2, h3, .display {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-display);
+  line-height: var(--font-leading-display);
+}
+h1 {
+  font-size: clamp(var(--font-size-display-xl-phone), 17vw, var(--font-size-display-xl));
+  line-height: var(--font-leading-display-xl);
+  letter-spacing: -0.01em;
+}
+h2 { font-size: var(--font-size-display-l); }
+h3 { font-size: var(--font-size-display-m); }
+p { margin: 0; max-width: 54ch; }
+strong { font-weight: var(--font-weight-text-strong); }
+a { color: var(--ink); text-underline-offset: 4px; }
+a:hover { background: var(--color-rose); }
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-5);
+}
+
+/* Midnight block for a few facts next to the title. */
+.facts {
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: var(--font-weight-text-strong);
+  font-size: 15px;
+  white-space: nowrap;
+  padding: 10px 14px;
+}
+
+/* Outlined box. Add .card--lifted to the one card that matters most. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  background: var(--card);
+  border: var(--border-width) solid var(--ink);
+  border-radius: var(--border-radius);
+  padding: 22px var(--space-5);
+}
+.card--lifted {
+  box-shadow: var(--shadow-hard);
+  margin-right: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-1); }
+
+button, .btn {
+  min-height: var(--control-height);
+  padding: 0 26px;
+  border: var(--border-width) solid var(--ink);
+  border-radius: var(--border-radius);
+  background: var(--ink);
+  color: var(--on-ink);
+  font: var(--font-weight-text-strong) var(--font-size-text) var(--font-family-text);
+  cursor: pointer;
+}
+.btn--secondary { background: var(--color-rose); color: var(--ink); }
+button:focus-visible, .btn:focus-visible, input:focus-visible, a:focus-visible {
+  outline: var(--border-width) solid var(--ink);
+  outline-offset: 3px;
+}
+
+input[type="text"], textarea {
+  box-sizing: border-box;
+  min-height: var(--control-height);
+  border: var(--border-width) solid var(--ink);
+  border-radius: var(--border-radius);
+  background: var(--color-linen);
+  color: var(--ink);
+  padding: 0 14px;
+  font: var(--font-weight-text) var(--font-size-text) var(--font-family-text);
+}
+
+/* Stacked rows sharing one outline: number, label, tag. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  border: var(--border-width) solid var(--ink);
+  background: var(--surface);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 7px 14px;
+  font-weight: var(--font-weight-text-strong);
+}
+.row + .row { border-top: var(--border-width) solid var(--ink); }
+.row__num {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-display-strong);
+  font-size: var(--font-size-display-s);
+  line-height: 1;
+  min-width: 50px;
+}
+.row__label { flex-grow: 1; }
+
+/* State tags. The word carries the meaning; colour only supports it. */
+.tag {
+  border: var(--border-width-small) solid var(--ink);
+  font-weight: var(--font-weight-text-strong);
+  font-size: var(--font-size-small);
+  padding: 3px 10px;
+  min-width: 64px;
+  text-align: center;
+  background: var(--color-linen);
+}
+.tag--ready { background: var(--ready); }
+.tag--running { background: var(--color-ice); }
+.tag--blocked { background: var(--ink); color: var(--color-linen); }
+
+/* Chat bubbles for the Oscar app. */
+.bubble {
+  align-self: flex-start;
+  max-width: 290px;
+  background: var(--color-linen);
+  border: var(--border-width) solid var(--ink);
+  padding: 10px 14px;
+}
+.bubble--mine { align-self: flex-end; background: var(--ink); color: var(--color-linen); }
+
+@media (max-width: 480px) {
+  .page { padding: var(--space-5) 18px; gap: var(--space-4); }
+  h2 { font-size: var(--font-size-display-m); }
+  .card { padding: var(--space-4); }
+  .card--lifted { box-shadow: 6px 6px 0 var(--ink); }
+}

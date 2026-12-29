@@ -18,10 +18,18 @@
       {% if hinting %}
       <p class="muted">The answer is still hidden, so the tutor will give hints, not the answer.</p>
       {% else %}
-      <p class="muted">Ask about what is open. The tutor asks you one question at a time until you have it; "Just tell me" gives the explanation instead.</p>
+      <p class="muted">Ask about what is open. The tutor asks you one question at a time until you have it; "Just tell me" gives the explanation instead. The professor answers at more length, with examples, on a larger and slower model.</p>
       {% endif %}
     </div>
   </div>
+
+  {# The chat is as big as the owner pulls it: the thread taller by the grip
+     under it, the panel wider by the one on its left edge. The page keeps
+     both on the device and puts them back when the panel is drawn. #}
+  <div class="chat-grip" data-chat-grip="height" role="separator" aria-orientation="horizontal" tabindex="0"
+       aria-label="Chat height" title="Drag to make the chat taller or shorter. Double-click to put it back."></div>
+  <div class="chat-grip" data-chat-grip="width" role="separator" aria-orientation="vertical" tabindex="0"
+       aria-label="Panel width" title="Drag to make the panel wider or narrower. Double-click to put it back."></div>
 
   {# A starter sends the form's quote too, so it clears the quote after; the
      typed message is left alone, since the starter did not send it. #}
@@ -57,10 +65,19 @@
     <textarea name="message" id="chat-message" rows="3" required maxlength="{{ max_message }}"
               placeholder="{{ 'Ask for a hint' if hinting else 'Ask a question' }}"></textarea>
     <button type="submit">Send</button>
+    {# Who answers. Socratic unless the owner chooses the professor; the page
+       keeps the choice on the device and puts it back when the panel is drawn. #}
+    <div class="chat-foot">
+    <fieldset class="chat-voice">
+      <legend class="visually-hidden">Who answers</legend>
+      <label title="One leading question at a time, on the smaller model"><input type="radio" name="voice" value="socratic" checked>Socratic</label>
+      <label title="A fuller answer with examples and background, on the larger model: slower, and it uses more of the allowance"><input type="radio" name="voice" value="professor">Professor</label>
+    </fieldset>
     <p class="chat-tell-row"{% if hinting %} hidden{% endif %} data-chat-tell-row>
       <button type="button" class="quiet" data-chat-tell
               title="Skip the questions: a short, plain explanation of what you asked, or of what is open">Just tell me</button>
     </p>
+    </div>
   </form>
   <style>
     /* "File this answer" under a reply, and what replaces it: small, quiet, in the panel's type. */

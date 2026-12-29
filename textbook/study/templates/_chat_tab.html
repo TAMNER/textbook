@@ -20,10 +20,31 @@
   .chat button.quiet:hover { color: var(--ink); text-decoration: underline; }
   .chat-head .quiet { margin-left: auto; }
   .chat-thread { display: flex; flex-direction: column; gap: 0.6rem; max-height: min(56vh, calc(100dvh - 30rem)); min-height: 6rem; overflow-y: auto; scroll-behavior: smooth; }
+  /* the grips: a short bar to take hold of, the whole strip the place to drag. One under the
+     thread for its height; one down the panel's left edge for its width, where the panel sits
+     beside the sheet (split view has its own dividers, and a narrow window stacks the panel). */
+  .chat { position: relative; }
+  .chat-grip { position: relative; height: 0.9rem; margin: -0.35rem 0; cursor: row-resize; touch-action: none; user-select: none; }
+  .chat-grip::before { content: ""; position: absolute; top: 50%; left: 50%; width: 2.5rem; height: 4px; margin: -2px 0 0 -1.25rem;
+                 border-radius: 2px; background: var(--rule-strong, var(--rule)); }
+  .chat-grip[data-chat-grip=width] { position: absolute; top: 0; bottom: 0; left: -1rem; width: 0.9rem; height: auto; margin: 0; cursor: col-resize; }
+  .chat-grip[data-chat-grip=width]::before { width: 4px; height: 2.5rem; margin: -1.25rem 0 0 -2px; }
+  .chat-grip:hover::before, .chat-grip.dragging::before, .chat-grip:focus-visible::before { background: var(--accent); }
+  .chat-grip:focus-visible { outline: none; }
+  body[data-view="split"] .chat-grip[data-chat-grip=width] { display: none; }
+  @media (max-width: 76rem) { .chat-grip[data-chat-grip=width] { display: none; } }
   /* once a conversation is under way the starters have done their job */
   .chat:has(.chat-message) .chat-starters { display: none; }
-  .chat-tell-row { grid-column: 1 / -1; margin: 0; text-align: right; }
+  .chat-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .chat-tell-row { margin: 0; }
   .chat-tell-row[hidden] { display: none; }
+  /* who answers: two pills under the box, the chosen one filled; the professor always tells */
+  .chat-voice { display: flex; gap: 0.3rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .chat-voice label { font: 500 0.78rem/1.2 var(--sans); color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 0.3rem 0.65rem; cursor: pointer; }
+  .chat-voice input { position: absolute; opacity: 0; pointer-events: none; }
+  .chat-voice label:has(input:checked) { color: var(--ink); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+  .chat-voice label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chat-form:has(input[name=voice][value=professor]:checked) [data-chat-tell] { visibility: hidden; }
   .chat-live { white-space: pre-wrap; }
   /* the tutor is working: three dots, so a wait never looks like nothing happened */
   .chat-dots { display: inline-flex; gap: 0.3rem; padding: 0.25rem 0.1rem; }
@@ -84,6 +105,99 @@
     if (box) box.placeholder = "Ask a question";
   });
 
+  // Who answers and how tall the thread is are kept on this device: the
+  // panel is drawn afresh for every card.
+  function kept(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+  function keep(key, value) {
+    try { if (value === null) window.localStorage.removeItem(key); else window.localStorage.setItem(key, value); } catch (e) {}
+  }
+  document.addEventListener("change", function (event) {
+    if (event.target.name !== "voice" || !event.target.closest("#chat-form")) return;
+    keep("chatVoice", event.target.value);
+  });
+  document.body.addEventListener("htmx:afterSettle", function () {
+    var form = document.getElementById("chat-form");
+    var saved = kept("chatVoice");
+    if (form && form.elements.voice && saved && form.elements.voice.value !== saved) form.elements.voice.value = saved;
+    var thread = document.getElementById("chat-thread");
+    if (thread && !thread.style.height) SIZES.height.set(parseFloat(kept(SIZES.height.key)));
+  });
+
+  // The two grips. Each sets one size, by pointer or by the arrow keys, held
+  // between a floor and what the window leaves room for; a double click, or a
+  // stored value that is not a number, gives the stylesheet's own size back.
+  function held(px, least, most) { return Math.round(Math.max(least, Math.min(px, most))); }
+  var SIZES = {
+    height: {
+      key: "chatHeight", at: "clientY", pull: 1, keys: { ArrowDown: 32, ArrowUp: -32 },
+      now: function () { return document.getElementById("chat-thread").getBoundingClientRect().height; },
+      set: function (px) {
+        var thread = document.getElementById("chat-thread");
+        if (!thread || px === null || isNaN(px)) { if (thread) thread.style.height = thread.style.maxHeight = ""; return null; }
+        px = held(px, 96, window.innerHeight - 220);
+        thread.style.height = px + "px";
+        thread.style.maxHeight = "none";
+        return px;
+      }
+    },
+    // The panel's width is the page's --panel-w; pulling the left edge leftwards widens it.
+    width: {
+      key: "chatWidth", at: "clientX", pull: -1, keys: { ArrowLeft: 32, ArrowRight: -32 },
+      now: function () { return document.querySelector(".panel").getBoundingClientRect().width; },
+      set: function (px) {
+        var root = document.documentElement;
+        if (px === null || isNaN(px)) { root.style.removeProperty("--panel-w"); return null; }
+        px = held(px, 256, window.innerWidth * 0.6);
+        root.style.setProperty("--panel-w", px + "px");
+        return px;
+      }
+    }
+  };
+  SIZES.width.set(parseFloat(kept(SIZES.width.key)));
+
+  function gripOf(event) {
+    var grip = event.target.closest && event.target.closest("[data-chat-grip]");
+    return grip && SIZES[grip.getAttribute("data-chat-grip")] ? grip : null;
+  }
+  var pull = null;
+  document.addEventListener("pointerdown", function (event) {
+    var grip = gripOf(event);
+    if (!grip || event.button !== 0) return;
+    var size = SIZES[grip.getAttribute("data-chat-grip")];
+    event.preventDefault();
+    try { grip.setPointerCapture(event.pointerId); } catch (e) { /* still works without capture */ }
+    pull = { id: event.pointerId, grip: grip, size: size, start: event[size.at], from: size.now(), to: null };
+    grip.classList.add("dragging");
+  });
+  document.addEventListener("pointermove", function (event) {
+    if (!pull || event.pointerId !== pull.id) return;
+    // A mouse button let go where the page could not see it must not leave the size following the pointer.
+    if (event.pointerType === "mouse" && event.buttons === 0) return endPull(event);
+    pull.to = pull.size.set(pull.from + (event[pull.size.at] - pull.start) * pull.size.pull);
+  });
+  function endPull(event) {
+    if (!pull || event.pointerId !== pull.id) return;
+    pull.grip.classList.remove("dragging");
+    if (pull.to !== null) keep(pull.size.key, String(pull.to));
+    pull = null;
+  }
+  document.addEventListener("pointerup", endPull);
+  document.addEventListener("pointercancel", endPull);
+  document.addEventListener("dblclick", function (event) {
+    var grip = gripOf(event);
+    if (!grip) return;
+    var size = SIZES[grip.getAttribute("data-chat-grip")];
+    size.set(null);
+    keep(size.key, null);
+  });
+  document.addEventListener("keydown", function (event) {
+    var grip = event.target.matches && event.target.matches("[data-chat-grip]") ? gripOf(event) : null;
+    var size = grip && SIZES[grip.getAttribute("data-chat-grip")];
+    if (!size || !size.keys[event.key]) return;
+    event.preventDefault();
+    keep(size.key, String(size.set(size.now() + size.keys[event.key])));
+  });
+
   // "Just tell me": this one message asks for the explanation, not a question.
   document.addEventListener("click", function (event) {
     var button = event.target.closest && event.target.closest("[data-chat-tell]");
@@ -96,10 +210,16 @@
     form.elements.mode.value = "lead";
   });
 
-  // The newest message in view, and the box to answer it in view beneath it.
+  // The newest exchange in view, and the box to answer it in view beneath it.
+  // A reply longer than the thread is read from its start, so the owner's
+  // message is brought to the top; a shorter one ends up at the bottom anyway.
   function toBottom() {
     var thread = document.getElementById("chat-thread");
-    if (thread) thread.scrollTop = thread.scrollHeight;
+    if (thread) {
+      var asked = thread.querySelectorAll(".chat-message.owner");
+      if (asked.length) thread.scrollTop += asked[asked.length - 1].getBoundingClientRect().top - thread.getBoundingClientRect().top;
+      else thread.scrollTop = thread.scrollHeight;
+    }
     var form = document.getElementById("chat-form");
     if (form && form.scrollIntoView) form.scrollIntoView({ block: "nearest" });
   }

@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 
 from textbook.study import routes_chat, routes_grill, routes_home, routes_library, routes_practice
 from textbook.study.state import StudyState
+from textbook.study.web import theme_path
 
 STATIC_DIR = Path(__file__).parent / "static"
 
@@ -99,6 +100,15 @@ def create_app(root: Path) -> FastAPI:
         if target is None:
             raise HTTPException(status_code=404)
         return FileResponse(target, headers=_IMAGE_HEADERS)
+
+    @app.get("/theme.css")
+    def theme() -> FileResponse:
+        # The owner's own look, if the vault holds one (see `web.THEME_FILE`).
+        # Never cached: an edit to the file shows on the next page.
+        target = theme_path(app.state.root)
+        if target is None:
+            raise HTTPException(status_code=404)
+        return FileResponse(target, media_type="text/css", headers={"Cache-Control": "no-cache"})
 
     app.include_router(routes_library.router)
     app.include_router(routes_practice.router)

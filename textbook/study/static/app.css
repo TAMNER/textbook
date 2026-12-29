@@ -446,6 +446,25 @@ body[data-view="split"] .panel[data-empty]::before {
 }
 .hint-global { white-space: nowrap; }
 
+/* keytips: the letter tags a tap of Alt puts on everything that can be pressed */
+.keytips { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+.keytip {
+  position: absolute;
+  padding: 0.05em 0.3em;
+  border: 1px solid var(--accent-ink);
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 700 0.8rem/1.25 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+}
+.keytip.scrolls { transform: translateX(-100%); }
+.keytip.scrolls::after { content: " \2195"; }
+[data-keytip-pane]:focus-visible { outline-offset: -2px; }
+
 /* narrow windows: one column, the panel below the sheet */
 @media (max-width: 76rem) {
   .stage, .stage:has(> .panel:not([data-empty])) {

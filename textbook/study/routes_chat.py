@@ -288,6 +288,8 @@ class _Asked:
     message: str
     quote: str
     mode: str
+    #: Who answers, a key of `tutor.VOICES`; the Socratic one while a hint is all that may be given.
+    voice: str
     conversation: Conversation
     prompt: str
     system: str
@@ -306,15 +308,19 @@ async def _asked(request: Request) -> _Asked:
     mode = str(form.get("mode") or "lead").strip()
     if mode not in tutor_module.MODES:
         mode = "lead"
+    voice = str(form.get("voice") or "").strip()
+    hinting = isinstance(opened.context, CardContext) and not revealed
+    if voice not in tutor_module.VOICES or hinting:
+        voice = "socratic"
 
     store = _conversations(request)
     conversation = store.get_or_start(str(form.get("conversation") or ""), opened.about)
     study = _study(request)
     return _Asked(
-        opened=opened, message=message, quote=quote, mode=mode, conversation=conversation,
-        system=tutor_module.build_system(study.root, outcome_label=_outcome_label(request)),
+        opened=opened, message=message, quote=quote, mode=mode, voice=voice, conversation=conversation,
+        system=tutor_module.build_system(study.root, outcome_label=_outcome_label(request), voice=voice),
         prompt=tutor_module.build_prompt(opened.context, store.history(conversation), message, quote,
-                                         mode=mode, note_text=_note_text(study, opened.context)),
+                                         mode=mode, voice=voice, note_text=_note_text(study, opened.context)),
     )
 
 
@@ -323,7 +329,9 @@ async def _answer(request: Request, asked: _Asked, on_text=None) -> HTMLResponse
     study = _study(request)
     store = _conversations(request)
     opened = asked.opened
-    tutor_request = TutorRequest(root=study.root, system=asked.system, prompt=asked.prompt, on_text=on_text)
+    voice = tutor_module.VOICES[asked.voice]
+    tutor_request = TutorRequest(root=study.root, system=asked.system, prompt=asked.prompt, on_text=on_text,
+                                 model=voice.model, effort=voice.effort, budget_usd=voice.budget_usd)
 
     failure: str | None = None
     reply_html = ""
@@ -343,9 +351,10 @@ async def _answer(request: Request, asked: _Asked, on_text=None) -> HTMLResponse
     if failure is None:
         # Only an answer is filed: not a hint before the reveal, not a
         # leading question, and not a reply beside a note no filing could
-        # be routed from.
+        # be routed from. The professor always answers.
         hinting = isinstance(opened.context, CardContext) and not opened.context.revealed
-        filable = not hinting and asked.mode == "tell" and _routable(study, opened.about)
+        answered = asked.mode == "tell" or asked.voice == "professor"
+        filable = not hinting and answered and _routable(study, opened.about)
         index = store.add_exchange(asked.conversation, asked.message, text, filable=filable)
         file_index = index if filable else None
         reply_html = render_markdown(text, resolve=study.resolve)

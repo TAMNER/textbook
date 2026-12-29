@@ -1,0 +1,49 @@
+/* Generated from tokens.json by build.py. Do not edit by hand. */
+:root {
+  --color-amber: #F2A60C;
+  --color-midnight: #181724;
+  --color-linen: #FBF1E7;
+  --color-rose: #F8BBCF;
+  --color-ice: #9DC9D7;
+  --font-family-display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  --font-family-text: 'Sofia Sans', 'Trebuchet MS', 'Arial', sans-serif;
+  --font-weight-display: 300;
+  --font-weight-display-strong: 700;
+  --font-weight-text: 400;
+  --font-weight-text-strong: 700;
+  --font-size-display-xl: 124px;
+  --font-size-display-xl-phone: 92px;
+  --font-size-display-l: 52px;
+  --font-size-display-m: 40px;
+  --font-size-display-s: 30px;
+  --font-size-text: 16px;
+  --font-size-small: 14px;
+  --font-leading-display-xl: 0.86;
+  --font-leading-display: 1;
+  --font-leading-text: 1.45;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+  --border-width: 3px;
+  --border-width-small: 2px;
+  --border-radius: 0;
+  --shadow-hard: 8px 8px 0 0 var(--color-midnight);
+  --control-height: 52px;
+  --ground: var(--color-amber);
+  --card: var(--color-linen);
+  --surface: var(--color-linen);
+  --ink: var(--color-midnight);
+  --on-ink: var(--color-amber);
+  --ready: var(--color-amber);
+}
+[data-mode="quiet"] {
+  --ground: var(--color-linen);
+  --card: var(--color-amber);
+  --surface: var(--color-linen);
+  --ink: var(--color-midnight);
+  --on-ink: var(--color-linen);
+  --ready: var(--color-amber);
+}

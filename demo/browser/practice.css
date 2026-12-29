@@ -1,0 +1,32 @@
+@font-face {
+  font-family: "Sofia Sans";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/sofia-sans.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Sofia Sans Extra Condensed";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/sofia-sans-extra-condensed.woff2") format("woff2");
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.masthead { flex-wrap: wrap; gap: 12px; }
+#progress { font-weight: 700; }
+#question { text-wrap: balance; }
+#question:focus, #complete h2:focus { outline: 0; }
+.card { gap: 24px; }
+#answer { display: grid; gap: 16px; }
+#explanation { font-size: 18px; }
+details { border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); }
+summary { cursor: pointer; font-weight: 700; padding: 16px 0; }
+blockquote { margin: 0; padding: 16px; background: var(--color-ice); font-size: 18px; }
+#source { margin: 12px 0; }
+.actions button { flex: 1; padding: 0 12px; }
+footer { font-size: 14px; max-width: 62ch; border-top: 2px solid var(--ink); padding-top: 16px; }
+@media (max-width: 460px) {
+  .masthead { display: grid; justify-items: start; }
+  .card { gap: 16px; }
+  .actions button { min-width: 100px; }
+}

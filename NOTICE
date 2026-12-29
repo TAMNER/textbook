@@ -5,10 +5,13 @@ MIT License; see LICENSE.
 
 Two paths are not covered by the MIT License:
 
-  demo/       the demo vault, its outline and its README
+  demo/       the demo vault, its outline, browser sample and README
   docs/img/   the README screenshots, which show the demo vault
 
-Both are derived from "Loan Analysis", Chapter 16 of Financial Management
+The Sofia Sans fonts in demo/browser/fonts/ have their own licence in
+demo/browser/fonts/OFL.txt.
+
+The study materials in both paths are derived from "Loan Analysis", Chapter 16 of Financial Management
 for Small Businesses: Financial Statements & Present Value Models (1st OER
 ed.) by Lindon J. Robison, Steven D. Hanson and J. Roy Black, Michigan State
 University Libraries, 2020, and are licensed under the Creative Commons
