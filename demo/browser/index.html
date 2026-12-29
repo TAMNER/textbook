@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F2A60C">
+  <title>Textbook · Loan analysis</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="practice.css">
+  <script defer src="practice.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <h1>Textbook</h1>
+      <strong class="facts">Loan analysis</strong>
+    </header>
+    <p>Try three cards from a study chapter. Say your answer first, then check it against the book.</p>
+    <noscript>Please turn on JavaScript to practise these cards.</noscript>
+    <section id="session" class="card card--lifted" aria-label="Practice">
+      <div id="progress" aria-live="polite"></div>
+      <h2 id="question" tabindex="-1"></h2>
+      <button id="show">Show answer</button>
+      <div id="answer" hidden>
+        <p id="explanation"></p>
+        <details>
+          <summary>Check the source</summary>
+          <blockquote></blockquote>
+          <p id="source"></p>
+        </details>
+        <div class="actions">
+          <button id="repeat" class="btn--secondary">Try again</button>
+          <button id="next">Got it</button>
+        </div>
+      </div>
+    </section>
+    <section id="complete" class="card card--lifted" hidden>
+      <h2 tabindex="-1">Three cards done</h2>
+      <p id="score"></p>
+      <button id="reset">Start again</button>
+    </section>
+    <p>“Try again” puts the card at the back of the queue. This browser sample forgets your progress when you reload. The <a href="https://github.com/TAMNER/textbook">full app</a> schedules reviews and saves your progress locally.</p>
+    <footer>
+      <p>Adapted from <a href="https://openbooks.lib.msu.edu/financialmanagement1ed/chapter/loan-analysis/">Loan Analysis, chapter 16</a> by Lindon J. Robison, Steven D. Hanson and J. Roy Black, Michigan State University Libraries, 2020. © Lindon J. Robison. The study cards were generated from the chapter and shortened for this demo. Source passages are quoted. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>

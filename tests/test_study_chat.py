@@ -437,6 +437,25 @@ def test_the_agent_tutor_turns_a_bare_process_error_into_a_tutor_error(monkeypat
         tutor.AgentTutor(timeout=5).reply(TutorRequest(root=tmp_path, system="s", prompt="p"))
 
 
+def test_the_agent_tutor_asks_the_model_the_request_names_and_its_own_otherwise(monkeypatch, tmp_path):
+    sdk = pytest.importorskip("claude_agent_sdk")
+    asked = []
+
+    async def fake_query(*, prompt, options):
+        asked.append((options.model, options.effort, options.max_budget_usd))
+        raise sdk.ProcessError("stop here", exit_code=1)
+        yield  # pragma: no cover
+
+    monkeypatch.setattr(sdk, "query", fake_query)
+    professor = tutor.VOICES["professor"]
+    for request in (TutorRequest(root=tmp_path, system="s", prompt="p"),
+                    TutorRequest(root=tmp_path, system="s", prompt="p", model=professor.model,
+                                 effort=professor.effort, budget_usd=professor.budget_usd)):
+        with pytest.raises(tutor.TutorError):
+            tutor.AgentTutor(timeout=5).reply(request)
+    assert asked == [(tutor.DEFAULT_TUTOR_MODEL, "low", 0.25), (professor.model, "medium", 1.00)]
+
+
 def test_a_cloze_deletion_with_nested_braces_is_blanked_whole():
     front = r"Duration is {{c1::$\frac{D_{1}}{1+y} \times t$}}."
     question, answer = tutor.card_texts({"type": "cloze", "front": front, "back": ""})
@@ -547,6 +566,80 @@ def test_the_panel_offers_just_tell_me_only_once_nothing_is_hidden(vault):
     assert 'name="mode" id="chat-mode" value="lead"' in shown
     note = client.get("/chat/panel?note=L3-NAV-01a").text
     assert "Just tell me" in note and not re.search(r'<p class="chat-tell-row" hidden', note)
+
+
+# -- who answers: the Socratic tutor or the professor ----------------------------------
+
+
+def test_the_professor_prompt_asks_for_examples_at_medium_depth():
+    prompt = build_prompt(_basic_context(True), [], "Why minus?", "", voice="professor", note_text="The stream moves.")
+    assert "professor" in prompt.lower() and "examples" in prompt.lower()
+    assert "250 to 400 words" in prompt
+    assert "beyond the notes" in prompt.lower()
+    assert BASIC_ANSWER in prompt and "## The note (outcomes/L3-NAV-01a.md)" in prompt
+    assert "exactly one short leading question" not in prompt and "At most 120 words" not in prompt
+
+
+def test_before_the_reveal_the_professor_still_only_hints():
+    prompt = build_prompt(_basic_context(False), [], "Tell me everything.", "", voice="professor",
+                          note_text="Speed over ground is " + BASIC_ANSWER + ".")
+    assert "Never state or confirm the answer" in prompt
+    assert BASIC_ANSWER not in prompt and "250 to 400 words" not in prompt
+
+
+def test_the_voice_chooses_the_model_the_budget_and_the_standing_instructions(vault):
+    fake = FakeTutor()
+    client = _client(vault, fake)
+    card = _card(client, "L3-NAV-01a", "basic")
+    for data in ({}, {"voice": "professor"}, {"voice": "oracle"}, {"voice": "professor", "revealed": "0"}):
+        client.post("/chat/ask", data={"card": card["id"], "revealed": "1", "message": "Why?", **data})
+    socratic, professor, unknown, hidden = fake.requests
+    assert professor.model == tutor.VOICES["professor"].model != tutor.DEFAULT_TUTOR_MODEL
+    assert professor.effort == "medium" and professor.budget_usd == tutor.VOICES["professor"].budget_usd > 0.25
+    assert "You are the professor" in professor.system and "[[highlight:" in professor.system
+    assert "250 to 400 words" in professor.prompt
+    # The tutor as it was: nothing asked for means the Socratic voice, and so does a voice nobody has.
+    for request in (socratic, unknown):
+        assert (request.model, request.effort, request.budget_usd) == (tutor.DEFAULT_TUTOR_MODEL, "low", 0.25)
+        assert "You are the tutor" in request.system and "exactly one short leading question" in request.prompt
+    # A hint is a hint whoever was asked for: the small model, and no answer in the prompt.
+    assert hidden.model == tutor.DEFAULT_TUTOR_MODEL and "You are the tutor" in hidden.system
+    assert "Never state or confirm the answer" in hidden.prompt
+
+
+def test_a_professor_reply_is_offered_for_filing_and_a_hint_from_it_is_not(vault):
+    client = _client(vault, FakeTutor())
+    card = _card(client, "L3-NAV-01a", "basic")
+    told = client.post("/chat/ask", data={"card": card["id"], "revealed": "1", "message": "Why?", "voice": "professor"})
+    assert "File this answer" in told.text
+    hint = client.post("/chat/ask", data={"card": card["id"], "revealed": "0", "message": "Why?", "voice": "professor"})
+    assert "File this answer" not in hint.text
+
+
+def test_the_panel_offers_both_voices_and_starts_on_the_socratic_one(vault):
+    client = _client(vault, FakeTutor())
+    card = _card(client, "L3-NAV-01a", "basic")
+    for url in (f"/chat/panel?card={card['id']}&revealed=0", "/chat/panel?note=L3-NAV-01a"):
+        html = client.get(url).text
+        assert re.search(r'<input type="radio" name="voice" value="socratic" checked>', html)
+        assert re.search(r'<input type="radio" name="voice" value="professor">', html)
+    # The choice is kept on the device, since the panel is drawn afresh for every card.
+    assert "chatVoice" in client.get("/note/L3-NAV-01a").text
+
+
+def test_the_chat_has_grips_to_pull_it_taller_and_wider_and_both_sizes_are_kept(vault):
+    client = _client(vault, FakeTutor())
+    panel = client.get("/chat/panel?note=L3-NAV-01a").text
+    assert panel.index('id="chat-thread"') < panel.index('data-chat-grip="height"') < panel.index('id="chat-form"')
+    assert 'data-chat-grip="width"' in panel and panel.count('role="separator"') == 2
+    page = client.get("/note/L3-NAV-01a").text
+    assert "chatHeight" in page and "chatWidth" in page
+
+
+def test_the_professor_has_its_own_standing_instructions():
+    system = tutor.standing_instructions(outcome_label="ILO", voice="professor")
+    assert "one ILO at a time" in system and "$\\frac{a}{b}$" in system
+    assert "Short, always" not in system
 
 
 class StreamingTutor(FakeTutor):

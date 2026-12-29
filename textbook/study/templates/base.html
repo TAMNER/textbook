@@ -13,7 +13,9 @@
 <title>{% block title %}Study{% endblock %}</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 <link rel="stylesheet" href="/static/app.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/htmx/2.0.4/htmx.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+{# The vault owner's own look, when there is one: `_meta/theme.css`, after the shell's styles so it wins. #}
+{% if has_theme %}<link rel="stylesheet" href="/theme.css">
+{% endif %}<script src="https://cdnjs.cloudflare.com/ajax/libs/htmx/2.0.4/htmx.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
 <script src="/static/app.js" defer></script>
 </head>
@@ -107,7 +109,7 @@
 
   <footer class="hintbar">
     <span class="hint">{% block hint %}{% endblock %}</span>
-    <span class="hint-global"><span class="kbd">Ctrl</span> <span class="kbd">O</span> go to a note</span>
+    <span class="hint-global"><span class="kbd">Alt</span> keys for everything · <span class="kbd">Ctrl</span> <span class="kbd">O</span> go to a note</span>
   </footer>
 </div>
 

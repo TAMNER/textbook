@@ -13,6 +13,12 @@ prompt carries the question and never the answer, and the instructions say
 to move the owner one step and stop. After the reveal, or on a note, it
 answers directly.
 
+Who answers is the owner's choice, message by message (`VOICES`). The
+Socratic tutor is the default: the mid-tier model, one question at a time.
+The professor is the larger model asked for a fuller answer, with examples
+and what it knows beyond the notes, said to be beyond them. A hint is a
+hint whichever was asked for.
+
 `Tutor` is the seam, as `model.Compiler` is for compile: the routes take one
 from the app state, tests hand them a fake, and only `AgentTutor` imports the
 Agent SDK. It is read-only by construction: the only tools it may use are
@@ -28,7 +34,8 @@ from typing import Callable, Protocol, Sequence, Union
 
 from textbook.model import MAX_BUFFER_BYTES
 
-PROMPT = Path(__file__).parent.parent / "prompts" / "tutor.md"
+PROMPTS = Path(__file__).parent.parent / "prompts"
+PROMPT = PROMPTS / "tutor.md"
 
 #: The model behind the chat. A reply is wanted in seconds, and finding the
 #: right note and saying a few sentences about it is not the judgement compile
@@ -43,6 +50,26 @@ DEFAULT_BUDGET_USD = 0.25
 DEFAULT_MAX_TURNS = 10
 #: How long one reply may take before the owner is told it took too long.
 DEFAULT_TIMEOUT_SECONDS = 120.0
+
+
+@dataclass(frozen=True)
+class Voice:
+    """Who answers a message: the model, how hard it thinks, what one
+    message may spend, and its standing instructions."""
+
+    model: str
+    effort: str
+    budget_usd: float
+    prompt: Path
+
+
+#: The professor is the top model at medium effort: the reply is several
+#: times longer and drawn from more than the note, and the owner has asked to
+#: wait for it. Its budget is four times the tutor's for the same reason.
+VOICES = {
+    "socratic": Voice(DEFAULT_TUTOR_MODEL, DEFAULT_TUTOR_EFFORT, DEFAULT_BUDGET_USD, PROMPT),
+    "professor": Voice("claude-opus-5", "medium", 1.00, PROMPTS / "professor.md"),
+}
 
 #: The vault's own guide, read from the root by this fixed name.
 GUIDE = "CLAUDE.md"
@@ -103,6 +130,9 @@ class TutorRequest:
     system: str
     prompt: str
     budget_usd: float = DEFAULT_BUDGET_USD
+    #: The model and effort for this message; `None` is the tutor's own.
+    model: str | None = None
+    effort: str | None = None
     #: Called with each piece of the reply as it is written, so the page can
     #: show it arriving. `None` means "what came so far was not the reply"
     #: (the agent went to read something): the page clears what it has shown.
@@ -214,6 +244,26 @@ TELL_INSTRUCTIONS = (
     "drew on, and the ref and range of any source passage you used."
 )
 
+#: When the owner has switched to the professor: the fuller answer, taught
+#: through examples, with what the model knows beyond the notes kept apart
+#: from what the exam can ask.
+PROFESSOR_INSTRUCTIONS = (
+    "Answer as the professor, in office hours, to a bright student who wants to "
+    "understand and not only to pass. Give the answer itself in the first two "
+    "sentences. Then teach it through examples: at least two, concrete and "
+    "different in kind, such as a small worked number, a real market episode, or "
+    "how a practitioner meets it, each showing something the bare rule does not. "
+    "Add what makes it stick and the note leaves out: why it must be so, where the "
+    "idea came from, where it breaks. Medium depth: 250 to 400 words, in short "
+    "paragraphs, no headings; teach this one idea, do not survey the topic. Keep "
+    "what the exam can ask apart from the colour: cite the note path for what the "
+    "notes say, and the ref and range of any source passage; whatever you add from "
+    "your own knowledge, say in passing that it is beyond the notes. Give a figure "
+    "or a date from memory only when you are sure of it, and otherwise say roughly. "
+    "If the notes and what you know disagree, say so and do not pick. Close with "
+    "one sentence on how the exam is likely to ask this."
+)
+
 #: Kept under its old name for callers that mean "not a hint".
 DIRECT_INSTRUCTIONS = TELL_INSTRUCTIONS
 
@@ -226,8 +276,8 @@ MODES = ("lead", "tell")
 MAX_NOTE_CHARS = 12000
 
 
-def standing_instructions(*, outcome_label: str = "outcome") -> str:
-    """The tutor's standing instructions, from `prompts/tutor.md`.
+def standing_instructions(*, outcome_label: str = "outcome", voice: str = "socratic") -> str:
+    """The standing instructions of whoever answers, from `prompts/`.
 
     The label sits mid-sentence, so a capitalised word is lowered; an
     acronym (every letter a capital) keeps its case, since lowered it is a
@@ -235,16 +285,16 @@ def standing_instructions(*, outcome_label: str = "outcome") -> str:
     label = outcome_label.strip() or "outcome"
     if not (label.isupper() and len(label) > 1):
         label = label.lower()
-    return PROMPT.read_text(encoding="utf-8").format(outcome_label=label)
+    return VOICES[voice].prompt.read_text(encoding="utf-8").format(outcome_label=label)
 
 
-def build_system(root: Path, *, outcome_label: str = "outcome") -> str:
+def build_system(root: Path, *, outcome_label: str = "outcome", voice: str = "socratic") -> str:
     """The standing instructions, then the vault's own guide when it has one.
 
     The guide is put in the instructions by the app rather than left for the
     agent to find, so its reading rules apply to every message whether or not
     the agent thinks to open it."""
-    system = standing_instructions(outcome_label=outcome_label)
+    system = standing_instructions(outcome_label=outcome_label, voice=voice)
     guide = root / GUIDE
     if guide.is_file():
         try:
@@ -261,15 +311,19 @@ def _quoted(text: str) -> str:
 
 
 def build_prompt(context: Context, history: Sequence[Turn], message: str, quote: str, *,
-                 mode: str = "lead", note_text: str = "") -> str:
+                 mode: str = "lead", voice: str = "socratic", note_text: str = "") -> str:
     """The prompt for one message: what is open, how to answer this time,
     the conversation so far, any quote from the page, and the message.
 
     Before a card's reveal the card's answer is not in the prompt at all: an
     instruction not to say it is a request, its absence is a guarantee. For
     the same reason the note's text rides along only once nothing is hidden;
-    and `mode` is ignored before the reveal, where only a hint is given."""
-    answering = TELL_INSTRUCTIONS if mode == "tell" else LEAD_INSTRUCTIONS
+    and `mode` and `voice` are ignored before the reveal, where only a hint
+    is given. The professor always answers, so `mode` means nothing to it."""
+    if voice == "professor":
+        answering = PROFESSOR_INSTRUCTIONS
+    else:
+        answering = TELL_INSTRUCTIONS if mode == "tell" else LEAD_INSTRUCTIONS
     parts: list[str] = ["## What is open", ""]
     if isinstance(context, CardContext):
         parts.append(f"The owner is practising a {context.card_type} card written in "
@@ -377,8 +431,8 @@ class AgentTutor:
         from claude_agent_sdk.types import StreamEvent
 
         on_text = request.on_text
-        options = tutor_options(request.root, system=request.system, model=self.model,
-                                effort=self.effort, budget_usd=request.budget_usd,
+        options = tutor_options(request.root, system=request.system, model=request.model or self.model,
+                                effort=request.effort or self.effort, budget_usd=request.budget_usd,
                                 partial=on_text is not None)
 
         async def run() -> tuple[str, float, str | None]:

@@ -5,6 +5,8 @@
  *   - keys: a button with data-key="x" is clicked when x is pressed
  *     (Space is data-key=" "), except while typing in a field
  *   - Ctrl+O opens the quick switcher; Escape closes it and the drawer
+ *   - keytips: a tap of Alt tags everything that can be pressed with
+ *     letters, and typing a tag presses it, so no page needs a mouse
  *   - the drawer opens from the rail and closes on a second click or outside
  *   - [data-timer-start] counts up; [data-countdown-seconds] counts down,
  *     past zero, and gains class "over" when it does
@@ -452,6 +454,179 @@
     next.focus();
     return true;
   }
+
+  /* ----------------------------------------------------------- keytips */
+
+  /* Tap Alt and everything on screen that a mouse could press gets a short
+     tag of letters; typing a tag presses that thing. A link, button, tab or
+     tick box is clicked. A field, a grip or a pane that scrolls takes the
+     focus instead, so the next keys type into it, resize it or scroll it.
+     Escape, a second tap, a click or anything that moves the page puts the
+     tags away. Left Alt only: the right one is AltGr on many keyboards. */
+
+  var TIP_LETTERS = "asdfghjklqwertyuiopzxcvbnm";
+  var TIP_PRESSED = "a[href], button, summary, [role=button], [data-tab], [data-key]";
+  var TIP_TARGETS = TIP_PRESSED + ", input, textarea, select, [tabindex]:not([tabindex^='-'])";
+  var TIP_TICKED = /^(radio|checkbox|submit|button|reset|file|image|color)$/;
+  var tips = null;       /* { layer, items: [{ el, box, scrolls, tag, label }], typed } */
+  var altAlone = false;  /* left Alt is down and nothing else has happened since */
+  var tipHeld = false;   /* the key that finished a tag is still down: its repeats are nobody's */
+  var tipsDue = 0;       /* the page is scrolling under the tags: they come back when it rests */
+
+  /* Where a tag can sit: the element's first box that is on screen and not
+     under something else. A tick box drawn by its label is found by the label. */
+  function tipBox(el) {
+    var shown = ((el.type === "radio" || el.type === "checkbox") && el.labels && el.labels[0]) || el;
+    var rects = shown.getClientRects();
+    for (var i = 0; i < rects.length; i++) {
+      var box = {
+        left: Math.max(rects[i].left, 0), right: Math.min(rects[i].right, window.innerWidth),
+        top: Math.max(rects[i].top, 0), bottom: Math.min(rects[i].bottom, window.innerHeight),
+      };
+      if (box.right - box.left < 4 || box.bottom - box.top < 4) continue;
+      var at = document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2);
+      if (at && shown.contains(at)) return box;
+    }
+    return null;
+  }
+
+  function tipTargets() {
+    var found = [];
+    function take(el, scrolls) {
+      if (el.disabled || el.type === "hidden" || el.closest("[hidden], [inert]")) return;
+      var box = tipBox(el);
+      if (box) found.push({ el: el, box: box, scrolls: scrolls });
+    }
+    var pressed = document.querySelectorAll(TIP_TARGETS);
+    for (var i = 0; i < pressed.length; i++) take(pressed[i], false);
+    /* panes with more than a line or two out of sight, so the keyboard can scroll them */
+    var all = document.body.querySelectorAll("*");
+    for (var j = 0; j < all.length; j++) {
+      var el = all[j];
+      if (el.scrollHeight - el.clientHeight < 24 || el.matches(TIP_TARGETS)) continue;
+      var flow = window.getComputedStyle(el).overflowY;
+      if (flow === "auto" || flow === "scroll") take(el, true);
+    }
+    return found;
+  }
+
+  /* As many one-letter tags as the count allows and no tag the start of
+     another: a letter is taken out of use as a tag each time it is needed
+     as the first letter of longer ones. */
+  function tipTags(count) {
+    var tags = [""], used = 0;
+    while (tags.length - used < count || tags.length === 1) {
+      var stem = tags[used++];
+      for (var i = 0; i < TIP_LETTERS.length; i++) tags.push(stem + TIP_LETTERS[i]);
+    }
+    return tags.slice(used, used + count);
+  }
+
+  function hideTips() {
+    window.clearTimeout(tipsDue);
+    tipsDue = 0;
+    if (!tips) return false;
+    tips.layer.remove();
+    tips = null;
+    return true;
+  }
+
+  function showTips() {
+    hideTips();
+    var items = tipTargets();
+    if (!items.length) return;
+    var tags = tipTags(items.length);
+    var layer = document.createElement("div");
+    layer.className = "keytips";
+    layer.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      item.tag = tags[i];
+      item.label = document.createElement("span");
+      item.label.className = item.scrolls ? "keytip scrolls" : "keytip";
+      item.label.textContent = item.tag;
+      /* a pane's tag sits in its top right corner, clear of what is in it */
+      item.label.style.left = (item.scrolls ? item.box.right - 4 : Math.max(item.box.left - 8, 0)) + "px";
+      item.label.style.top = (item.scrolls ? item.box.top + 4 : Math.max(item.box.top - 8, 0)) + "px";
+      layer.appendChild(item.label);
+    }
+    document.body.appendChild(layer);
+    tips = { layer: layer, items: items, typed: "" };
+  }
+
+  function pressTip(item) {
+    var el = item.el;
+    if (item.scrolls) {
+      if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+      el.setAttribute("data-keytip-pane", "");
+      el.focus({ preventScroll: true });
+      return;
+    }
+    var type = (el.getAttribute("type") || "").toLowerCase();
+    var ticked = el.tagName === "INPUT" && TIP_TICKED.test(type);
+    /* a tick box is ticked and left: holding the focus, it would keep the page's one-letter keys */
+    if (type !== "radio" && type !== "checkbox") el.focus();
+    if (ticked || el.matches(TIP_PRESSED)) el.click();
+  }
+
+  /* The tags that still start with what has been typed stay; a letter that
+     starts none is ignored, and a whole tag presses its element. */
+  function typeTip(typed) {
+    var hit = null, some = false;
+    for (var i = 0; i < tips.items.length; i++) {
+      if (tips.items[i].tag.indexOf(typed) === 0) { some = true; if (tips.items[i].tag === typed) hit = tips.items[i]; }
+    }
+    if (!some) return;
+    tips.typed = typed;
+    for (var j = 0; j < tips.items.length; j++) tips.items[j].label.hidden = tips.items[j].tag.indexOf(typed) !== 0;
+    if (hit) { hideTips(); tipHeld = true; pressTip(hit); }
+  }
+
+  /* Ahead of every other key handler: while the tags are up, letters are theirs. */
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "AltLeft" && e.key === "Alt" && !e.ctrlKey && !e.shiftKey && !e.metaKey) {
+      e.preventDefault();  /* or the browser's own menu takes the tap */
+      if (!e.repeat) altAlone = true;
+      return;
+    }
+    altAlone = false;
+    if (tipHeld && e.repeat) { e.preventDefault(); e.stopPropagation(); return; }
+    tipHeld = false;
+    if (!tips) { hideTips(); return; }
+    if (e.key === "Shift" || e.key === "Control" || e.key === "Meta" || e.key === "AltGraph") return;
+    var plain = !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing;
+    var letter = plain && e.key.length === 1 ? e.key.toLowerCase() : "";
+    if (e.key === "Escape") hideTips();
+    else if (plain && e.key === "Backspace") typeTip(tips.typed.slice(0, -1));
+    else if (letter && TIP_LETTERS.indexOf(letter) !== -1) typeTip(tips.typed + letter);
+    else { hideTips(); return; }
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
+  document.addEventListener("keyup", function (e) {
+    tipHeld = false;
+    if (e.code !== "AltLeft") return;
+    if (altAlone) {
+      e.preventDefault();
+      if (!hideTips()) showTips();
+    }
+    altAlone = false;
+  }, true);
+
+  function dropTips() { altAlone = false; hideTips(); }
+  window.addEventListener("blur", dropTips);
+  window.addEventListener("resize", dropTips);
+  document.addEventListener("pointerdown", dropTips, true);
+  /* A scroll moves what the tags sit on, and a page is often still gliding
+     from the last PageDown when Alt is tapped: the tags are redrawn once it
+     has come to rest, and a tap made during the glide still counts. */
+  document.addEventListener("scroll", function () {
+    if (!tips && !tipsDue) return;
+    hideTips();
+    tipsDue = window.setTimeout(showTips, 120);
+  }, true);
+  document.addEventListener("htmx:afterSwap", dropTips);
 
   /* ------------------------------------------------------------ wiring */
 

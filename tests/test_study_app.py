@@ -130,6 +130,14 @@ def test_js_drives_dividers_and_tabs(client):
         assert hook in js, hook
 
 
+def test_a_tap_of_alt_tags_everything_that_can_be_pressed(client):
+    js = client.get("/static/app.js").text
+    for hook in ("AltLeft", "keytip", "elementFromPoint", "Escape"):
+        assert hook in js, hook
+    assert ".keytip {" in client.get("/static/app.css").text
+    assert '<span class="kbd">Alt</span> keys for everything' in client.get("/").text
+
+
 def _render_base(vault, view):
     app = create_app(vault)
 
@@ -153,6 +161,24 @@ def test_split_frame_has_two_dividers_and_single_has_none(vault):
                      'class="panel"', 'class="hintbar"'):
         assert fragment in split
     assert 'class="divider"' not in _render_base(vault, "single")
+
+
+def test_a_vault_without_a_theme_keeps_the_neutral_look(client):
+    assert '/theme.css' not in client.get("/").text
+    assert client.get("/theme.css").status_code == 404
+
+
+def test_a_vault_theme_is_linked_after_the_shell_styles_and_served(vault):
+    client = TestClient(create_app(vault))          # the file arrives after the app has started
+    (vault / "_meta").mkdir(exist_ok=True)
+    (vault / "_meta" / "theme.css").write_text(":root { --accent: #000; }", encoding="utf-8")
+
+    page = client.get("/").text
+    assert page.index('href="/static/app.css"') < page.index('href="/theme.css"')
+    served = client.get("/theme.css")
+    assert served.status_code == 200 and served.text == ":root { --accent: #000; }"
+    assert served.headers["content-type"].startswith("text/css")
+    assert served.headers["cache-control"] == "no-cache"
 
 
 def test_raw_image_is_served_and_other_files_are_not(vault):
@@ -198,3 +224,17 @@ def test_serve_parser_defaults():
 def test_a_static_name_the_file_system_cannot_hold_is_404_not_500(vault, path):
     client = TestClient(create_app(vault), raise_server_exceptions=False)
     assert client.get(path).status_code == 404
+
+
+def test_theme_stays_in_the_vault(vault, tmp_path):
+    elsewhere = tmp_path / "other.css"
+    elsewhere.write_text("body { color: navy }", encoding="utf8")
+    theme = vault / "_meta" / "theme.css"
+    theme.parent.mkdir(exist_ok=True)
+    try:
+        theme.symlink_to(elsewhere)
+    except OSError:
+        pytest.skip("Symlinks unavailable on this system")
+    client = TestClient(create_app(vault))
+    assert client.get("/theme.css").status_code == 404
+    assert '/theme.css' not in client.get("/").text

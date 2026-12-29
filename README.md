@@ -1,104 +1,101 @@
 # Textbook
 
-Turn a textbook you own into a tutor that runs on your own machine.
+I built Textbook while studying for the CFA exams. I wanted to practise a
+question, see the passage behind the answer and challenge a mark without
+searching through several books.
 
-You give it the book and the list of things the course expects you to be able
-to do. It files the book into a wiki of plain markdown notes, one note per
-learning outcome, each traceable to the page it came from. Then it helps you
-study from them: flashcards on a spaced schedule, a tutor that asks you
-leading questions instead of lecturing, timed essay questions marked against
-a rubric, and **Grill**, where you explain an outcome aloud without notes and
-are marked against the note's key points.
+Across three exam levels, the project produced 989 learning outcome notes
+and 860 concept notes from 176 source documents. The [build report](docs/COSTS.md)
+works out at about $0.68 per outcome note at API list prices. I used a
+subscription for that build.
 
-It was built by one person preparing for a professional exam, and is used
-daily for that. It is published as it stands: it works, the edges are rough,
-and the limits are listed below.
+![A study note beside the book passages it cites](docs/img/note.png)
 
-![The home page: today's target and coverage by chapter](docs/img/home.png)
+## Try a chapter without an API key
 
-![A note beside the passages of the book it was written from](docs/img/note.png)
+[Download the project](https://github.com/TAMNER/textbook/archive/refs/heads/main.zip),
+unzip it and open [demo/browser/index.html](demo/browser/index.html).
+Reveal an answer, check the source passage and send a difficult card to the
+back of the queue. The three cards work offline and reset on reload.
 
-![A flashcard in a Continue session](docs/img/practice.png)
+### Run the study app
 
-The screenshots are of the demo vault in [`demo/`](demo/README.md): one
-chapter of an openly licensed (CC BY 4.0) small-business finance textbook,
-built end to end. Once installed (below), try it before building your own:
-
-```bash
-textbook serve demo/vault
-```
-
-## What is different about it
-
-- **No vector database.** The index is a small tree of generated markdown
-  files. A question is answered by reasoning down the tree to a handful of
-  notes, and from a note to the exact passage of the book, in the manner of
-  [PageIndex](https://github.com/VectifyAI/PageIndex). Every answer cites a
-  note and a page.
-- **Plain files.** Notes are markdown you can open in
-  [Obsidian](https://obsidian.md/) or any editor. Study progress is one
-  append-only log. There is no database, and git is the undo.
-- **The model is never trusted to check itself.** Every note a model writes
-  must pass a contract enforced in code before it lands. When a model marks
-  your answer, each mark must quote words you actually wrote or said, and a
-  quote that is not there costs the mark.
-- **Any subject.** The tooling does not know what it is teaching. The course's
-  own words ("module", "learning objective") come from the outline you load.
-- **Yours.** Your book, your notes and your study history stay on your
-  machine. Spoken answers are transcribed locally.
-
-How each part works, and why it is built that way, is in
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What a real three-level build
-cost is in [docs/COSTS.md](docs/COSTS.md): about 0.68 US dollars of model
-usage per finished note.
-
-## Install
-
-Python 3.11 or later. With [uv](https://docs.astral.sh/uv/):
+The [demo](demo/README.md) covers loan analysis. It includes seven learning
+objectives and 35 flashcards. With Python 3.11 or later and
+[uv](https://docs.astral.sh/uv/), run the following on macOS or Linux.
 
 ```bash
 git clone https://github.com/TAMNER/textbook.git
 cd textbook
 uv venv .venv
-uv pip install --python .venv/bin/python -e ".[dev]"
-.venv/bin/pytest
+source .venv/bin/activate
+uv pip install -e ".[dev]"
+textbook serve demo/vault
 ```
 
-For spoken answers in Grill, add local speech to text
-([faster-whisper](https://github.com/SYSTRAN/faster-whisper)); without it you
-type:
+Open [the study app](http://127.0.0.1:8765), choose **Continue**, then
+**Show answer**. Open **Source** to check where the answer came from. The
+browser loads KaTeX and htmx from a CDN, so it needs an internet connection.
+Reading the notes and practising cards make no model calls.
 
-```bash
-uv pip install --python .venv/bin/python -e ".[voice]"
-```
+On a keyboard, tap left Alt to show shortcuts on the controls in view and
+Escape to dismiss them. In Chat, drag the divider below the thread to
+change its height. On wide screens you can also resize the side panel.
+The browser remembers both sizes.
 
-### The model
+![A flashcard before the answer is revealed](docs/img/practice.png)
 
-The stages that need a model use Claude through the
-[Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview). Set
-an API key from the [Claude Console](https://platform.claude.com/) in the
-shell you run it from:
+## How marking works
 
-```bash
-export ANTHROPIC_API_KEY=your-api-key
-```
+For an essay or spoken explanation, the model has to quote the words that
+earned each mark. The [marker](textbook/study/marking.py) checks the quote
+against the answer. If it can't find the words, the point is withheld. That
+catches invented evidence. The model can still misjudge what a genuine
+quote means.
 
-The SDK also supports Amazon Bedrock, Google Cloud and Microsoft Foundry; see
-its [quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart). Other
-providers are not supported yet.
+- **Continue** schedules reviews with [FSRS](https://github.com/open-spaced-repetition/py-fsrs).
+  Set an exam date to spread new cards across the time you have left.
+- **Socratic** asks a short question to help you reason through the answer.
+  **Professor** gives a longer explanation with examples. Before you reveal
+  a flashcard, either choice gives you a hint.
+- **Grill** asks you to explain an objective from memory. You'll see which
+  points you covered, with a follow-up question on the weakest one.
+
+![The home page with today's target and coverage by chapter](docs/img/home.png)
+
+## Where the information goes
+
+The app stores the book, notes and review history in a local folder called
+a vault. You can open the Markdown files in an editor or in
+[Obsidian](https://obsidian.md/). The index follows the course outline.
+Each note links to passages in a document tree, an approach inspired by
+[PageIndex](https://github.com/VectifyAI/PageIndex).
+
+Tagging, writing notes, tutoring and marking use Claude through the
+[Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview).
+These operations can send passages, notes, questions and your answers to the
+model provider and may incur charges. Only use material you have permission
+to process. To enable them, set `ANTHROPIC_API_KEY` in the shell that starts
+the app and restart it. Keep the key out of the vault and Git.
+
+Spoken answers are transcribed locally with
+[faster-whisper](https://github.com/SYSTRAN/faster-whisper). The transcript
+goes to the model for marking. To add voice input, run
+`uv pip install -e ".[voice]"`. You can always type instead.
+
+The web server listens on 127.0.0.1 and has no login. Keep it local. To
+change the appearance, add a trusted stylesheet at `_meta/theme.css` in
+your vault. The demo uses the default theme.
 
 ## Build a vault from your own book
 
-A vault is a folder of notes. Every command takes the vault as its first
-argument.
+With the virtual environment active, create the vault.
 
 ```bash
 textbook init my-vault
 ```
 
-**1. Write the outline.** This is the one step done by hand: the tree of
-what the course expects, four deep. Most textbooks print it at the head of
-each chapter.
+Write the course outline in `outline.txt`. Here's a short example.
 
 ```text
 subject: Coastal navigation
@@ -111,81 +108,47 @@ unit 1: Tides
 - explain why springs and neaps differ
 ```
 
-```bash
-textbook taxonomy load my-vault outline.txt --format generic   # generic is not yet the default
-```
-
-**2. Ingest a chapter** (ePub, HTML, markdown, PDF or Word), naming the unit
-it teaches. The original is copied in and never changed; its text, section
-tree and exhibits are extracted beside it.
+Load the outline and ingest your chapter. Ingest copies the source file,
+extracts its text and builds the document tree.
 
 ```bash
+textbook taxonomy load my-vault outline.txt --format generic
 textbook ingest my-vault chapter-1.epub --unit L1-NAV-01 --source book
 ```
 
-**3. Tag and compile.** Tagging decides which outcome each passage teaches.
-Compiling writes one note per outcome from its passages, with flashcards.
-Each takes a spending ceiling in dollars and stops before crossing it.
+Use the document ID printed by ingest in place of `DOC_ID` below. Tagging
+assigns passages to learning objectives and compilation writes the notes.
+The two ceilings are in US dollars.
 
 ```bash
-textbook tag my-vault <doc-id> --ceiling 0.50
+textbook tag my-vault DOC_ID --ceiling 0.50
 textbook compile my-vault --unit L1-NAV-01 --ceiling 5.00
 textbook cards compile my-vault
 textbook lint my-vault
-```
-
-**4. Study.**
-
-```bash
 textbook serve my-vault
 ```
 
-The app opens at `http://127.0.0.1:8765`. It loads its formula renderer and
-page-update library from a public CDN, so the browser needs to be online.
-`serve` listens on 127.0.0.1 only and speaks plain HTTP, with no TLS.
-Browsers allow the microphone only on a secure page or on `localhost`, so to
-answer aloud from another device you need a reverse proxy in front of it
-that adds HTTPS (and whatever access control you want); setting that up is
-yours to do, and the app does nothing to secure it.
+## Checks and limits
 
-## The study app
+Run `python -m pytest` to exercise the engine, study app and model adapters
+with test doubles. Run `textbook lint demo/vault` to check the supplied notes.
+The [architecture guide](docs/ARCHITECTURE.md) explains what each check covers.
 
-- **Continue** serves the cards that are due, then enough new ones each day
-  to have met every card three weeks before your exam date. Scheduling is
-  [FSRS](https://github.com/open-spaced-repetition/py-fsrs).
-- **The tutor** sits beside every note and card. Before a card's answer is
-  revealed it only hints, and the answer is not in its prompt at all. After,
-  it asks one leading question at a time; "Just tell me" gets a short plain
-  explanation instead.
-- **Grill** shows one outcome and nothing else. You explain it, spoken or
-  typed; each of the note's key points comes back hit, partial or missed with
-  the words that earned it, then one follow-up question on the weakest.
-  The pass is 70% over your best five points, so a long note does not
-  demand a long speech.
-- **Home** shows days to the exam, today's target and a coverage table by
-  topic, unit and outcome.
+- The generic workflow needs a hand-written outline. The automatic syllabus
+  loader supports one curriculum's format.
+- Formula checks use the MathML in supported ePub and HTML sources. A formula
+  in a note compiled from a PDF is marked unverified. The [demo notes](demo/README.md)
+  explain how that differs from an error.
+- Keep derived notes private unless the book's licence allows you to share them.
 
-## Limits
+## Licence and attribution
 
-- The outline is written by hand. A loader that reads it out of the book
-  exists only for one particular curriculum's books (`--format syllabus`).
-- Formulas are verified against the source only when the source carries
-  MathML (ePub, HTML). Formulas in notes compiled from a PDF are marked
-  unverified.
-- One user, one machine, no accounts. A phone gets the same pages in one
-  column, with the navigation along the bottom.
-- Claude only, for now.
-- You need the right to use the book you feed it. Notes compiled from a book
-  are derived from it: keep them private unless its licence lets you share.
+The engine uses the [MIT licence](LICENSE). The [demo](demo/LICENSE) and
+screenshots in `docs/img/` use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+They draw on *Financial Management for Small Businesses* by Lindon J.
+Robison, Steven D. Hanson and J. Roy Black, Michigan State University Libraries.
+See [NOTICE](NOTICE) for attribution. The two Sofia Sans font files in the
+browser sample use the [SIL Open Font License](demo/browser/fonts/OFL.txt).
 
-## Licence
-
-The engine is [MIT](LICENSE). Two parts are not: the [`demo/`](demo/README.md)
-folder and the screenshots in `docs/img/` are derived from a chapter of
-*Financial Management for Small Businesses* by Lindon J. Robison, Steven D.
-Hanson and J. Roy Black (Michigan State University Libraries), and are
-licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
-[demo/LICENSE](demo/LICENSE) has the full attribution and the changes made.
-Built with the Claude Agent SDK; not an Anthropic product.
-
-CFA® is a registered trademark of CFA Institute. This project is not affiliated with or endorsed by CFA Institute.
+I developed the project with AI coding assistants. Textbook is independent
+of Anthropic and CFA Institute. CFA® is a registered trademark of CFA Institute.

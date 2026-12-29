@@ -24,8 +24,28 @@ _env = jinja2.Environment(
     lstrip_blocks=True,
 )
 
-templates = Jinja2Templates(env=_env)
+# An optional stylesheet of the vault's owner, loaded after the shell's own.
+# It lives with the app's other state, outside the engine, so the engine's
+# look stays neutral and a vault can carry its own.
+THEME_FILE = "_meta/theme.css"
 
+
+def theme_path(root: Path) -> Path | None:
+    """A theme is an ordinary file in the vault, never a link to a different file."""
+    target = root / THEME_FILE
+    if target.parent.is_symlink() or target.is_symlink() or not target.is_file():
+        return None
+    return target
+
+
+def _theme(request: Request) -> dict:
+    """Whether this vault has a look of its own; asked on every render, so
+    adding or removing the file needs no restart."""
+    root = getattr(request.app.state, "root", None)
+    return {"has_theme": root is not None and theme_path(root) is not None}
+
+
+templates = Jinja2Templates(env=_env, context_processors=[_theme])
 
 def page(request: Request, template: str, **context) -> HTMLResponse:
     """Render `template` with the shared context, the request, and the caller's own keys.

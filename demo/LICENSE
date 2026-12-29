@@ -1,4 +1,8 @@
-The contents of this folder (demo/), and the screenshots in docs/img/ that
+The two fonts in browser/fonts/ use the SIL Open Font License in
+browser/fonts/OFL.txt. The browser exercise adapts three study cards into
+shorter questions and answers and quotes the corresponding passages.
+
+The other contents of this folder (demo/), and the screenshots in docs/img/ that
 show it, are licensed under the Creative Commons Attribution 4.0
 International License (https://creativecommons.org/licenses/by/4.0/). They
 are not covered by the MIT License that applies to the rest of this

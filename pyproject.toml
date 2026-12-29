@@ -1,7 +1,7 @@
 [project]
 name = "textbook"
-version = "0.1.0"
-description = "Tooling for an agent-maintained outcome-spine wiki (the vault is the repository root)"
+version = "0.2.0"
+description = "Build source-linked study notes, flashcards and a tutor from a textbook."
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2",
